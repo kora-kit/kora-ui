@@ -11,6 +11,7 @@ class BrickSpacing {
     this.xl = 32,
     this.xxl = 48,
     this.minTapTarget = 48,
+    this.gridTile = 120,
   });
 
   final double xxs;
@@ -21,4 +22,5 @@ class BrickSpacing {
   final double xl;
   final double xxl;
   final double minTapTarget;
+  final double gridTile;
 }

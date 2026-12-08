@@ -125,8 +125,8 @@ MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. When you depart from a S
 | --- | --- |
 | `lib/src/tokens/` | `BrickColors`, `BrickSpacing`, `BrickRadius`, `BrickTypography`, `BrickMotion`, bundled in `BrickTokens` (a `ThemeExtension`) and read with `context.brick` |
 | `lib/src/theme/` | `BrickTheme.light()` and `BrickTheme.dark()` |
-| `lib/src/components/` | `BrickScaffold`, `BrickButton`, `BrickInput`, `BrickEmptyState`, `BrickListItem`, `BrickStatusBanner`, `BrickAsyncView` with `BrickLoadState` |
-| `lib/src/sheets/` | `BrickBottomSheet.show`, `BrickActionSheet.show` |
+| `lib/src/components/` | `BrickScaffold`, `BrickButton`, `BrickInput`, `BrickEmptyState`, `BrickListItem`, `BrickStatusBanner`, `BrickAsyncView` with `BrickLoadState`, `BrickProgress` (determinate or open-ended, optional cancel), `BrickSegmentedChoice` with `BrickSegment`, `BrickTileGrid` (tap to open, long press or selection mode to toggle) |
+| `lib/src/sheets/` | `BrickBottomSheet.show`, `BrickActionSheet.show`, `BrickConfirmSheet.show` (answers `true` only on confirm) |
 | `lib/src/files/` | `BrickFilePicker` interface, request and result types, `MemoryBrickFilePicker` |
 | `lib/src/unlock/` | `LifetimeUnlockStore` interface and states, `MemoryLifetimeUnlockStore`, `LifetimeUnlockGate`, `BrickUnlockPanel` |
 
