@@ -5,8 +5,9 @@ Widget host(
   Widget child, {
   double textScale = 1,
   TextDirection direction = TextDirection.ltr,
+  bool dark = false,
 }) => MaterialApp(
-  theme: BrickTheme.light(),
+  theme: dark ? BrickTheme.dark() : BrickTheme.light(),
   builder: (context, child) => MediaQuery(
     data: MediaQuery.of(context)
         .copyWith(textScaler: TextScaler.linear(textScale)),

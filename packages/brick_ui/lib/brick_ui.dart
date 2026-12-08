@@ -1,12 +1,16 @@
 export 'src/components/brick_async_view.dart';
+export 'src/components/brick_badge.dart';
 export 'src/components/brick_button.dart';
 export 'src/components/brick_empty_state.dart';
 export 'src/components/brick_input.dart';
 export 'src/components/brick_list_item.dart';
+export 'src/components/brick_media_tile.dart';
 export 'src/components/brick_progress.dart';
 export 'src/components/brick_scaffold.dart';
 export 'src/components/brick_segmented_choice.dart';
 export 'src/components/brick_status_banner.dart';
+export 'src/components/brick_storage_meter.dart';
+export 'src/components/brick_swipe_deck.dart';
 export 'src/components/brick_tile_grid.dart';
 export 'src/files/brick_file_picker.dart';
 export 'src/sheets/brick_bottom_sheet.dart';
