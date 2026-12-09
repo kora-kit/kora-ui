@@ -8,6 +8,7 @@ class BrickShutter extends StatelessWidget {
     required this.onPressed,
     this.busy = false,
     this.armed = false,
+    this.showLabel = true,
     super.key,
   });
 
@@ -15,6 +16,7 @@ class BrickShutter extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool busy;
   final bool armed;
+  final bool showLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -30,36 +32,58 @@ class BrickShutter extends StatelessWidget {
         haptic: BrickHapticKind.impact,
         semanticLabel: label,
         borderRadius: tokens.radius.pill,
-        child: SizedBox.square(
-          dimension: outer,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: armed ? colors.primary : colors.onSurface,
-                width: ring,
-              ),
-            ),
-            child: Padding(
-              padding: EdgeInsets.all(ring * 1.5),
-              child: AnimatedContainer(
-                duration: tokens.motion.standard,
-                curve: tokens.motion.emphasized,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: armed ? colors.primary : colors.onSurface,
+        child: Padding(
+          padding: EdgeInsets.all(tokens.spacing.xs),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox.square(
+                dimension: outer,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: armed ? colors.primary : colors.onSurface,
+                      width: ring,
+                    ),
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.all(ring * 1.5),
+                    child: AnimatedContainer(
+                      duration: tokens.motion.standard,
+                      curve: tokens.motion.emphasized,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: armed ? colors.primary : colors.onSurface,
+                      ),
+                      child: busy
+                          ? Padding(
+                              padding: EdgeInsets.all(tokens.spacing.lg),
+                              child: CircularProgressIndicator(
+                                strokeWidth: ring / 1.5,
+                                color: armed
+                                    ? colors.onPrimary
+                                    : colors.surface,
+                              ),
+                            )
+                          : null,
+                    ),
+                  ),
                 ),
-                child: busy
-                    ? Padding(
-                        padding: EdgeInsets.all(tokens.spacing.lg),
-                        child: CircularProgressIndicator(
-                          strokeWidth: ring / 1.5,
-                          color: armed ? colors.onPrimary : colors.surface,
-                        ),
-                      )
-                    : null,
               ),
-            ),
+              if (showLabel) ...[
+                SizedBox(height: tokens.spacing.xs),
+                ExcludeSemantics(
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: tokens.typography.caption.copyWith(
+                      color: colors.muted,
+                    ),
+                  ),
+                ),
+              ],
+            ],
           ),
         ),
       ),
