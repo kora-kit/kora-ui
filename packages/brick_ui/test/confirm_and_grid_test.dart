@@ -1,4 +1,5 @@
 import 'package:brick_ui/brick_ui.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -90,6 +91,46 @@ void main() {
       await tester.pumpWidget(grid(selected: {}, selecting: false, log: log));
       await tester.longPress(find.text('4'));
       expect(log, ['toggle 4']);
+    });
+
+    testWidgets('a long-press drag selects every tile it passes over', (
+      tester,
+    ) async {
+      final selected = <int>{};
+      Widget dragGrid() => host(
+        StatefulBuilder(
+          builder: (context, setState) => BrickTileGrid<int>(
+            items: const [1, 2, 3, 4, 5, 6],
+            keyOf: (item) => item,
+            labelOf: (item) => 'Page $item',
+            tileBuilder: (_, item) => Center(child: Text('$item')),
+            selected: selected,
+            selecting: selected.isNotEmpty,
+            onToggle: (_) {},
+            onDragSelect: (item, {required select}) => setState(
+              () => select ? selected.add(item) : selected.remove(item),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpWidget(dragGrid());
+      Future<void> drag(String from, List<String> over) async {
+        final gesture = await tester.startGesture(
+          tester.getCenter(find.text(from)),
+        );
+        await tester.pump(kLongPressTimeout + kPressTimeout);
+        for (final label in over) {
+          await gesture.moveTo(tester.getCenter(find.text(label)));
+          await tester.pump();
+        }
+        await gesture.up();
+        await tester.pump();
+      }
+
+      await drag('1', ['2', '3']);
+      expect(selected, {1, 2, 3});
+      await drag('2', ['3']);
+      expect(selected, {1});
     });
 
     testWidgets('selected tiles are marked by more than colour and announced', (

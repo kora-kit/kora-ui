@@ -1,7 +1,10 @@
 import 'package:brick_ui/src/tokens/brick_tokens.dart';
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
-class BrickTileGrid<T> extends StatelessWidget {
+typedef BrickDragSelect<T> = void Function(T item, {required bool select});
+
+class BrickTileGrid<T> extends StatefulWidget {
   const new({
     required this.items,
     required this.keyOf,
@@ -11,6 +14,7 @@ class BrickTileGrid<T> extends StatelessWidget {
     this.selecting = false,
     this.onOpen,
     this.onToggle,
+    this.onDragSelect,
     this.aspectRatio = 1,
     this.padding,
     this.shrinkWrap = false,
@@ -25,39 +29,99 @@ class BrickTileGrid<T> extends StatelessWidget {
   final bool selecting;
   final ValueChanged<T>? onOpen;
   final ValueChanged<T>? onToggle;
+  final BrickDragSelect<T>? onDragSelect;
   final double aspectRatio;
   final EdgeInsetsGeometry? padding;
   final bool shrinkWrap;
 
   @override
+  State<BrickTileGrid<T>> createState() => _BrickTileGridState<T>();
+}
+
+class _BrickTileGridState<T> extends State<BrickTileGrid<T>> {
+  final GlobalKey _gridKey = GlobalKey();
+  final Set<int> _visited = {};
+  bool _select = true;
+
+  int? _indexAt(Offset global) {
+    final box = _gridKey.currentContext?.findRenderObject();
+    if (box is! RenderBox) return null;
+    final result = BoxHitTestResult();
+    box.hitTest(result, position: box.globalToLocal(global));
+    for (final entry in result.path) {
+      final target = entry.target;
+      if (target is RenderMetaData && target.metaData is _TileIndex) {
+        return (target.metaData as _TileIndex).index;
+      }
+    }
+    return null;
+  }
+
+  void _enter(int? index) {
+    final onDragSelect = widget.onDragSelect;
+    if (index == null || onDragSelect == null || !_visited.add(index)) return;
+    onDragSelect(widget.items[index], select: _select);
+  }
+
+  void _start(LongPressStartDetails details) {
+    final index = _indexAt(details.globalPosition);
+    if (index == null) return;
+    _visited.clear();
+    _select = !widget.selected.contains(widget.keyOf(widget.items[index]));
+    _enter(index);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final spacing = context.brick.spacing;
-    return GridView.builder(
-      padding: padding ?? EdgeInsets.all(spacing.md),
-      shrinkWrap: shrinkWrap,
+    final dragging = widget.onDragSelect != null;
+    final grid = GridView.builder(
+      key: _gridKey,
+      padding: widget.padding ?? EdgeInsets.all(spacing.md),
+      shrinkWrap: widget.shrinkWrap,
       gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
         maxCrossAxisExtent: spacing.gridTile,
         mainAxisSpacing: spacing.sm,
         crossAxisSpacing: spacing.sm,
-        childAspectRatio: aspectRatio,
+        childAspectRatio: widget.aspectRatio,
       ),
-      itemCount: items.length,
+      itemCount: widget.items.length,
       itemBuilder: (context, index) {
-        final item = items[index];
-        final key = keyOf(item);
-        return _Tile<T>(
-          key: ValueKey(key),
-          item: item,
-          label: labelOf(item),
-          isSelected: selected.contains(key),
-          selecting: selecting,
-          onOpen: onOpen,
-          onToggle: onToggle,
-          child: tileBuilder(context, item),
+        final item = widget.items[index];
+        final key = widget.keyOf(item);
+        return MetaData(
+          metaData: _TileIndex(index),
+          behavior: HitTestBehavior.opaque,
+          child: _Tile<T>(
+            key: ValueKey(key),
+            item: item,
+            label: widget.labelOf(item),
+            isSelected: widget.selected.contains(key),
+            selecting: widget.selecting,
+            onOpen: widget.onOpen,
+            onToggle: widget.onToggle,
+            longPressToggles: !dragging,
+            child: widget.tileBuilder(context, item),
+          ),
         );
       },
     );
+    if (!dragging) return grid;
+    return GestureDetector(
+      onLongPressStart: _start,
+      onLongPressMoveUpdate: (details) =>
+          _enter(_indexAt(details.globalPosition)),
+      onLongPressEnd: (_) => _visited.clear(),
+      child: grid,
+    );
   }
+}
+
+@immutable
+class _TileIndex {
+  const new(this.index);
+
+  final int index;
 }
 
 class _Tile<T> extends StatelessWidget {
@@ -68,6 +132,7 @@ class _Tile<T> extends StatelessWidget {
     required this.selecting,
     required this.onOpen,
     required this.onToggle,
+    required this.longPressToggles,
     required this.child,
     super.key,
   });
@@ -78,6 +143,7 @@ class _Tile<T> extends StatelessWidget {
   final bool selecting;
   final ValueChanged<T>? onOpen;
   final ValueChanged<T>? onToggle;
+  final bool longPressToggles;
   final Widget child;
 
   VoidCallback? get _tap {
@@ -87,7 +153,7 @@ class _Tile<T> extends StatelessWidget {
 
   VoidCallback? get _longPress {
     final onToggle = this.onToggle;
-    return onToggle == null ? null : () => onToggle(item);
+    return onToggle == null || !longPressToggles ? null : () => onToggle(item);
   }
 
   @override
