@@ -44,6 +44,15 @@ class BrickTypography {
       height: 1.35,
       fontWeight: FontWeight.w500,
     ),
+    this.mono = const TextStyle(
+      fontFamily: 'monospace',
+      fontFamilyFallback: ['Menlo', 'Roboto Mono', 'Courier'],
+      fontSize: 12,
+      height: 1.3,
+      fontWeight: FontWeight.w600,
+      letterSpacing: 0.6,
+      fontFeatures: [FontFeature.tabularFigures()],
+    ),
   });
 
   final TextStyle hero;
@@ -53,4 +62,5 @@ class BrickTypography {
   final TextStyle body;
   final TextStyle label;
   final TextStyle caption;
+  final TextStyle mono;
 }
