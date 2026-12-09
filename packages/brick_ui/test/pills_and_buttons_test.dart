@@ -36,6 +36,22 @@ void main() {
     );
   });
 
+  testWidgets('a long press on a pill reports its value', (tester) async {
+    String? held;
+    await tester.pumpWidget(
+      host(
+        BrickPillBar<String>(
+          pills: const [BrickPill(value: 'a', label: 'Bills')],
+          selected: null,
+          onChanged: (_) {},
+          onLongPress: (value) => held = value,
+        ),
+      ),
+    );
+    await tester.longPress(find.text('Bills'));
+    expect(held, 'a');
+  });
+
   testWidgets('an icon button reads its badge and meets the tap target', (
     tester,
   ) async {

@@ -16,6 +16,8 @@ class BrickPillBar<T> extends StatelessWidget {
     required this.pills,
     required this.selected,
     required this.onChanged,
+    this.onLongPress,
+    this.trailing,
     this.padding,
     super.key,
   });
@@ -23,6 +25,8 @@ class BrickPillBar<T> extends StatelessWidget {
   final List<BrickPill<T>> pills;
   final T? selected;
   final ValueChanged<T>? onChanged;
+  final ValueChanged<T>? onLongPress;
+  final Widget? trailing;
   final EdgeInsetsGeometry? padding;
 
   @override
@@ -39,7 +43,12 @@ class BrickPillBar<T> extends StatelessWidget {
               pill: pill,
               selected: pill.value == selected,
               onChanged: onChanged,
+              onLongPress: onLongPress,
             ),
+          ],
+          if (trailing case final trailing?) ...[
+            SizedBox(width: spacing.xs + spacing.xxs),
+            trailing,
           ],
         ],
       ),
@@ -52,17 +61,20 @@ class _PillButton<T> extends StatelessWidget {
     required this.pill,
     required this.selected,
     required this.onChanged,
+    required this.onLongPress,
   });
 
   final BrickPill<T> pill;
   final bool selected;
   final ValueChanged<T>? onChanged;
+  final ValueChanged<T>? onLongPress;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.brick;
     final colors = tokens.colors;
     final onChanged = this.onChanged;
+    final onLongPress = this.onLongPress;
     final ink = selected ? colors.surface : colors.onSurface;
     final icon = pill.icon;
     return Semantics(
@@ -70,6 +82,7 @@ class _PillButton<T> extends StatelessWidget {
       inMutuallyExclusiveGroup: true,
       child: BrickPressable(
         onTap: onChanged == null ? null : () => onChanged(pill.value),
+        onLongPress: onLongPress == null ? null : () => onLongPress(pill.value),
         haptic: BrickHapticKind.selection,
         semanticLabel: pill.label,
         borderRadius: tokens.radius.pill,
