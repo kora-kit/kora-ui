@@ -6,12 +6,14 @@ class BrickSheetAction<T> {
     required this.value,
     required this.label,
     this.icon,
+    this.hue,
     this.destructive = false,
   });
 
   final T value;
   final String label;
   final IconData? icon;
+  final BrickHue? hue;
   final bool destructive;
 }
 
@@ -29,6 +31,17 @@ class BrickActionSheet<T> extends StatelessWidget {
   final String? message;
   final String? cancelLabel;
 
+  static const List<BrickHue> _hues = [
+    BrickHue.cobalt,
+    BrickHue.lagoon,
+    BrickHue.violet,
+    BrickHue.amber,
+    BrickHue.green,
+    BrickHue.rose,
+    BrickHue.indigo,
+    BrickHue.ember,
+  ];
+
   static Future<T?> show<T>({
     required BuildContext context,
     required String title,
@@ -43,9 +56,10 @@ class BrickActionSheet<T> extends StatelessWidget {
       useSafeArea: true,
       showDragHandle: false,
       elevation: 0,
-      backgroundColor: Colors.transparent,
+      backgroundColor: tokens.colors.surface,
       barrierColor: tokens.colors.scrim,
-      clipBehavior: Clip.none,
+      shape: RoundedRectangleBorder(borderRadius: tokens.radius.sheet),
+      clipBehavior: Clip.antiAlias,
       sheetAnimationStyle: _sheetMotion(tokens),
       builder: (_) => BrickActionSheet<T>(
         title: title,
@@ -59,118 +73,69 @@ class BrickActionSheet<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.brick;
-    final spacing = tokens.spacing;
-    final cancelLabel = this.cancelLabel;
-    return SafeArea(
-      top: false,
-      minimum: EdgeInsets.all(spacing.sm),
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: spacing.xs),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Flexible(
-              child: _ActionGroup<T>(
-                title: title,
-                message: message,
-                actions: actions,
-              ),
-            ),
-            if (cancelLabel != null) ...[
-              SizedBox(height: spacing.sm),
-              _CancelCapsule(label: cancelLabel),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ActionGroup<T> extends StatelessWidget {
-  const new({
-    required this.title,
-    required this.message,
-    required this.actions,
-  });
-
-  final String? title;
-  final String? message;
-  final List<BrickSheetAction<T>> actions;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.brick;
-    final blur = tokens.materials.thickBlur;
-    final hasHeader = title != null || message != null;
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        shape: tokens.radius.shape(tokens.radius.large),
-        shadows: tokens.depth.floating,
-      ),
-      child: ClipRSuperellipse(
-        borderRadius: tokens.radius.large,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-          child: ColoredBox(
-            color: tokens.colors.chrome,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (hasHeader) _SheetHeader(title: title, message: message),
-                  for (final (index, action) in actions.indexed) ...[
-                    if (hasHeader || index > 0) const _Hairline(),
-                    _ActionRow<T>(action: action),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SheetHeader extends StatelessWidget {
-  const new({required this.title, required this.message});
-
-  final String? title;
-  final String? message;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.brick;
-    final style = tokens.typography.footnote.copyWith(
-      color: tokens.colors.muted,
-    );
-    final title = this.title;
     final message = this.message;
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: tokens.spacing.md,
-        vertical: tokens.spacing.md - tokens.spacing.xxs,
-      ),
+    final plain = [
+      for (final action in actions)
+        if (!action.destructive) action,
+    ];
+    final destructive = [
+      for (final action in actions)
+        if (action.destructive) action,
+    ];
+    return BrickBottomSheet(
+      title: title ?? '',
+      closeLabel: cancelLabel,
       child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (title != null)
-            Semantics(
-              header: true,
+          if (message != null)
+            Padding(
+              padding: EdgeInsets.only(bottom: tokens.spacing.sm),
               child: Text(
-                title,
+                message,
                 textAlign: TextAlign.center,
-                style: style.copyWith(fontWeight: FontWeight.w600),
+                style: tokens.typography.footnote.copyWith(
+                  color: tokens.colors.muted,
+                ),
               ),
             ),
-          if (title != null && message != null)
-            SizedBox(height: tokens.spacing.xs),
-          if (message != null)
-            Text(message, textAlign: TextAlign.center, style: style),
+          if (plain.isNotEmpty)
+            BrickListSection(
+              children: [
+                for (final (index, action) in plain.indexed)
+                  _ActionItem<T>(
+                    action: action,
+                    hue: action.hue ?? _hues[index % _hues.length],
+                  ),
+              ],
+            ),
+          if (destructive.isNotEmpty)
+            BrickListSection(
+              children: [
+                for (final action in destructive)
+                  _ActionItem<T>(action: action, hue: BrickHue.ember),
+              ],
+            ),
         ],
       ),
     );
   }
+}
+
+class _ActionItem<T> extends StatelessWidget {
+  const new({required this.action, required this.hue});
+
+  final BrickSheetAction<T> action;
+  final BrickHue hue;
+
+  @override
+  Widget build(BuildContext context) => BrickListItem(
+    title: action.label,
+    icon: action.icon,
+    hue: hue,
+    destructive: action.destructive,
+    showChevron: false,
+    onTap: () => Navigator.of(context).pop(action.value),
+  );
 }

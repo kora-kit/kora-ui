@@ -100,6 +100,40 @@ void main() {
       expect(await choose(tester, 'Cancel'), isNull);
     });
 
+    testWidgets('actions with icons show them as tiles and a destructive '
+        'action sits in its own group', (tester) async {
+      await tester.pumpWidget(
+        host(
+          _opener(
+            (context) => BrickActionSheet.show<int>(
+              context: context,
+              title: 'Page',
+              actions: const [
+                BrickSheetAction(value: 1, label: 'Turn', icon: Icons.refresh),
+                BrickSheetAction(value: 2, label: 'Crop', icon: Icons.crop),
+                BrickSheetAction(
+                  value: 3,
+                  label: 'Delete',
+                  icon: Icons.delete,
+                  destructive: true,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await _open(tester);
+      expect(find.byType(BrickIconTile), findsNWidgets(3));
+      BrickListSection groupOf(String label) => tester.widget(
+        find.ancestor(
+          of: find.text(label),
+          matching: find.byType(BrickListSection),
+        ),
+      );
+      expect(groupOf('Turn'), same(groupOf('Crop')));
+      expect(groupOf('Delete'), isNot(same(groupOf('Turn'))));
+    });
+
     testWidgets('every action row is at least a tap target tall', (
       tester,
     ) async {

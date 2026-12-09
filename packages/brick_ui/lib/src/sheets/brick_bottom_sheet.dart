@@ -1,12 +1,13 @@
 import 'dart:math' as math;
-import 'dart:ui' show ImageFilter;
 
 import 'package:brick_ui/src/components/brick_button.dart';
+import 'package:brick_ui/src/components/brick_list_item.dart';
+import 'package:brick_ui/src/components/brick_list_section.dart';
+import 'package:brick_ui/src/tokens/brick_colors.dart';
 import 'package:brick_ui/src/tokens/brick_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 part 'brick_action_sheet.dart';
-part 'brick_sheet_buttons.dart';
 
 AnimationStyle _sheetMotion(BrickTokens tokens) => AnimationStyle(
   duration: tokens.motion.slow,
@@ -132,18 +133,11 @@ class _TitleRow extends StatelessWidget {
       constraints: BoxConstraints(minHeight: tokens.spacing.minTapTarget),
       child: Row(
         children: [
-          if (close != null)
-            ExcludeSemantics(
-              child: IgnorePointer(
-                child: Visibility.maintain(visible: false, child: close),
-              ),
-            ),
           Expanded(
             child: Semantics(
               header: true,
               child: Text(
                 title,
-                textAlign: TextAlign.center,
                 style: tokens.typography.heading.copyWith(
                   color: tokens.colors.onSurface,
                 ),
