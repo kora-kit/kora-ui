@@ -30,7 +30,12 @@ class BrickEmptyState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              BrickIllustration(icon: icon),
+              BrickIllustration(
+                icon: icon,
+                size: MediaQuery.textScalerOf(context).scale(1) >= 1.6
+                    ? tokens.spacing.xxxl
+                    : tokens.spacing.xxxl * 1.5,
+              ),
               SizedBox(height: tokens.spacing.lg),
             ],
             Text(
