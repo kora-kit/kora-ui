@@ -10,6 +10,7 @@ class BrickListItem extends StatelessWidget {
     this.icon,
     this.hue = BrickHue.slate,
     this.trailing,
+    this.below,
     this.onTap,
     super.key,
   });
@@ -19,6 +20,7 @@ class BrickListItem extends StatelessWidget {
   final IconData? icon;
   final BrickHue hue;
   final Widget? trailing;
+  final Widget? below;
   final VoidCallback? onTap;
 
   @override
@@ -27,6 +29,7 @@ class BrickListItem extends StatelessWidget {
     final colors = tokens.colors;
     final subtitle = this.subtitle;
     final icon = this.icon;
+    final below = this.below;
     return ListTile(
       minTileHeight: tokens.spacing.controlHeight,
       contentPadding: EdgeInsets.symmetric(horizontal: tokens.spacing.sm),
@@ -46,11 +49,23 @@ class BrickListItem extends StatelessWidget {
           fontWeight: tokens.typography.label.fontWeight,
         ),
       ),
-      subtitle: subtitle == null
+      subtitle: subtitle == null && below == null
           ? null
-          : Text(
-              subtitle,
-              style: tokens.typography.caption.copyWith(color: colors.muted),
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (subtitle != null)
+                  Text(
+                    subtitle,
+                    style: tokens.typography.caption.copyWith(
+                      color: colors.muted,
+                    ),
+                  ),
+                if (below != null) ...[
+                  SizedBox(height: tokens.spacing.xs),
+                  below,
+                ],
+              ],
             ),
       trailing: trailing,
       onTap: onTap,

@@ -42,15 +42,20 @@ class BrickCard extends StatelessWidget {
             )
           : null,
     );
-    final content = DecoratedBox(
-      decoration: decoration,
-      child: Padding(
-        padding: padding ?? EdgeInsets.all(tokens.spacing.md),
-        child: DefaultTextStyle.merge(
-          style: TextStyle(color: _ink(tokens)),
-          child: IconTheme.merge(
-            data: IconThemeData(color: _ink(tokens)),
-            child: child,
+    final content = Material(
+      type: MaterialType.transparency,
+      borderRadius: tokens.radius.card,
+      clipBehavior: Clip.antiAlias,
+      child: Ink(
+        decoration: decoration,
+        child: Padding(
+          padding: padding ?? EdgeInsets.all(tokens.spacing.md),
+          child: DefaultTextStyle.merge(
+            style: TextStyle(color: _ink(tokens)),
+            child: IconTheme.merge(
+              data: IconThemeData(color: _ink(tokens)),
+              child: child,
+            ),
           ),
         ),
       ),
