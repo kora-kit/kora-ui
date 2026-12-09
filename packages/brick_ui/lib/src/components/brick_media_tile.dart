@@ -22,7 +22,7 @@ class BrickMediaTile extends StatelessWidget {
     final caption = this.caption;
     final placeholder = _Placeholder(icon: placeholderIcon);
     return ColoredBox(
-      color: tokens.colors.surface,
+      color: tokens.colors.surfaceContainer,
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -81,9 +81,9 @@ class _Caption extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.brick;
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: tokens.colors.surfaceRaised,
-        borderRadius: tokens.radius.pill,
+      decoration: ShapeDecoration(
+        color: tokens.colors.chrome,
+        shape: tokens.radius.shape(tokens.radius.pill),
       ),
       child: Padding(
         padding: EdgeInsets.symmetric(
@@ -93,8 +93,9 @@ class _Caption extends StatelessWidget {
         child: Text(
           text,
           maxLines: 1,
-          style: tokens.typography.caption.copyWith(
+          style: tokens.typography.caption2.copyWith(
             color: tokens.colors.onSurface,
+            fontFeatures: tokens.typography.mono.fontFeatures,
           ),
         ),
       ),

@@ -24,10 +24,14 @@ class BrickCelebration extends StatelessWidget {
     final colors = tokens.colors;
     final figure = this.figure;
     final message = this.message;
+    final motion = tokens.motion;
     final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return Center(
       child: SingleChildScrollView(
-        padding: EdgeInsets.all(tokens.spacing.lg),
+        padding: EdgeInsets.symmetric(
+          horizontal: tokens.spacing.xl,
+          vertical: tokens.spacing.lg,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -35,26 +39,28 @@ class BrickCelebration extends StatelessWidget {
             Center(
               child: TweenAnimationBuilder<double>(
                 tween: Tween(begin: reduce ? 1 : 0.4, end: 1),
-                duration: tokens.motion.celebrate,
-                curve: Curves.elasticOut,
+                duration: motion.celebrate,
+                curve: motion.springCurve(motion.springy),
                 builder: (context, scale, child) =>
                     Transform.scale(scale: scale, child: child),
                 child: BrickIllustration(icon: icon, vivid: true),
               ),
             ),
             SizedBox(height: tokens.spacing.lg),
-            if (figure != null)
+            if (figure != null) ...[
               Text(
                 figure,
                 textAlign: TextAlign.center,
                 style: tokens.typography.hero.copyWith(color: colors.primary),
               ),
+              SizedBox(height: tokens.spacing.xs),
+            ],
             Semantics(
               header: true,
               child: Text(
                 title,
                 textAlign: TextAlign.center,
-                style: tokens.typography.title.copyWith(
+                style: tokens.typography.title1.copyWith(
                   color: colors.onSurface,
                 ),
               ),
@@ -64,9 +70,10 @@ class BrickCelebration extends StatelessWidget {
               Text(
                 message,
                 textAlign: TextAlign.center,
-                style: tokens.typography.body.copyWith(color: colors.muted),
+                style: tokens.typography.callout.copyWith(color: colors.muted),
               ),
             ],
+            if (actions.isNotEmpty) SizedBox(height: tokens.spacing.md),
             for (final action in actions) ...[
               SizedBox(height: tokens.spacing.sm),
               action,

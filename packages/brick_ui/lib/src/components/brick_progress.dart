@@ -10,6 +10,7 @@ class BrickProgress extends StatelessWidget {
     this.cancelLabel,
     this.onCancel,
     this.cancelling = false,
+    this.spinner = false,
     super.key,
   });
 
@@ -19,6 +20,7 @@ class BrickProgress extends StatelessWidget {
   final String? cancelLabel;
   final VoidCallback? onCancel;
   final bool cancelling;
+  final bool spinner;
 
   double? get _fraction {
     final value = this.value;
@@ -30,8 +32,11 @@ class BrickProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.brick;
     final colors = tokens.colors;
+    final spacing = tokens.spacing;
     final detail = this.detail;
     final cancelLabel = this.cancelLabel;
+    final fraction = _fraction;
+    final spinning = spinner && fraction == null;
     return Semantics(
       container: true,
       liveRegion: true,
@@ -39,35 +44,48 @@ class BrickProgress extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            label,
-            style: tokens.typography.label.copyWith(color: colors.onSurface),
+          Row(
+            children: [
+              if (spinning) ...[
+                CircularProgressIndicator.adaptive(semanticsLabel: label),
+                SizedBox(width: spacing.sm + spacing.xxs),
+              ],
+              Expanded(
+                child: Text(
+                  label,
+                  style: tokens.typography.label.copyWith(
+                    color: colors.onSurface,
+                  ),
+                ),
+              ),
+            ],
           ),
-          SizedBox(height: tokens.spacing.sm),
-          ClipRRect(
-            borderRadius: tokens.radius.pill,
-            child: LinearProgressIndicator(
-              value: _fraction,
-              minHeight: tokens.spacing.sm,
+          if (!spinning) ...[
+            SizedBox(height: spacing.xs + spacing.xxs),
+            LinearProgressIndicator(
+              value: fraction,
+              minHeight: spacing.xs + spacing.xxs / 2,
+              borderRadius: tokens.radius.pill,
               color: colors.primary,
-              backgroundColor: colors.surfaceContainerHigh,
+              backgroundColor: colors.fillStrong,
               semanticsLabel: label,
             ),
-          ),
+          ],
           if (detail != null) ...[
-            SizedBox(height: tokens.spacing.xs),
+            SizedBox(height: spacing.xs),
             Text(
               detail,
               style: tokens.typography.caption.copyWith(color: colors.muted),
             ),
           ],
           if (cancelLabel != null && onCancel != null) ...[
-            SizedBox(height: tokens.spacing.sm),
+            SizedBox(height: spacing.xs),
             Align(
               alignment: AlignmentDirectional.centerEnd,
               child: BrickButton(
                 label: cancelLabel,
                 variant: BrickButtonVariant.secondary,
+                size: BrickButtonSize.medium,
                 loading: cancelling,
                 onPressed: onCancel,
               ),

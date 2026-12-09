@@ -128,8 +128,8 @@ class _BrickSwipeDeckState<A> extends State<BrickSwipeDeck<A>> {
                   onPanEnd: enabled ? (_) => _release(threshold) : null,
                   onPanCancel: enabled ? () => _release(0) : null,
                   child: AnimatedContainer(
-                    duration: _dragging ? Duration.zero : tokens.motion.fast,
-                    curve: tokens.motion.curve,
+                    duration: _dragging ? Duration.zero : tokens.motion.slow,
+                    curve: tokens.motion.springCurve(tokens.motion.springy),
                     transformAlignment: Alignment.bottomCenter,
                     transform: Matrix4.translationValues(
                       _offset.dx,
@@ -182,12 +182,35 @@ class _Card extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.brick;
     final hint = this.hint;
-    return Material(
-      color: tokens.colors.surfaceRaised,
-      elevation: tokens.spacing.xs,
-      shadowColor: tokens.colors.scrim,
-      shape: RoundedRectangleBorder(borderRadius: tokens.radius.large),
-      clipBehavior: Clip.antiAlias,
+    final edge = tokens.depth.cardEdge
+        ? BorderSide(
+            color: tokens.colors.separator,
+            width: tokens.spacing.hairline,
+          )
+        : BorderSide.none;
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: tokens.colors.surfaceRaised,
+        shape: tokens.radius.shape(tokens.radius.large, side: edge),
+        shadows: tokens.depth.floating,
+      ),
+      child: _CardBody(hint: hint, child: child),
+    );
+  }
+}
+
+class _CardBody extends StatelessWidget {
+  const new({required this.hint, required this.child});
+
+  final BrickDeckAction<Object?>? hint;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.brick;
+    final hint = this.hint;
+    return ClipRSuperellipse(
+      borderRadius: tokens.radius.large,
       child: Stack(
         fit: StackFit.expand,
         children: [

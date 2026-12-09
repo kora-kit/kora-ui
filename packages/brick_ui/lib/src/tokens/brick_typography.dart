@@ -60,8 +60,8 @@ class BrickTypography {
       letterSpacing: -0.2,
     ),
     this.label = const TextStyle(
-      fontSize: 15,
-      height: 1.33,
+      fontSize: 14,
+      height: 1.36,
       fontWeight: FontWeight.w600,
       letterSpacing: -0.2,
     ),
@@ -83,13 +83,21 @@ class BrickTypography {
       letterSpacing: 0.06,
     ),
     this.mono = const TextStyle(
-      fontFamily: 'monospace',
-      fontFamilyFallback: ['Menlo', 'SF Mono', 'Roboto Mono', 'Courier'],
+      fontFamily: 'Menlo',
+      fontFamilyFallback: ['SF Mono', 'Roboto Mono', 'monospace'],
       fontSize: 12,
       height: 1.3,
       fontWeight: FontWeight.w500,
       letterSpacing: 0.2,
       fontFeatures: [FontFeature.tabularFigures()],
+    ),
+    this.eyebrow = const TextStyle(
+      fontFamily: 'Menlo',
+      fontFamilyFallback: ['SF Mono', 'Roboto Mono', 'monospace'],
+      fontSize: 11,
+      height: 1.3,
+      fontWeight: FontWeight.w600,
+      letterSpacing: 1.1,
     ),
   });
 
@@ -107,6 +115,7 @@ class BrickTypography {
   final TextStyle caption;
   final TextStyle caption2;
   final TextStyle mono;
+  final TextStyle eyebrow;
 
   TextStyle get largeTitle => display;
   TextStyle get title2 => title;

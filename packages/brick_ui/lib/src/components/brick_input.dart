@@ -14,6 +14,10 @@ class BrickInput extends StatelessWidget {
     this.obscureText = false,
     this.enabled = true,
     this.maxLines = 1,
+    this.clearLabel,
+    this.grouped = false,
+    this.autofocus = false,
+    this.focusNode,
     super.key,
   });
 
@@ -28,44 +32,203 @@ class BrickInput extends StatelessWidget {
   final bool obscureText;
   final bool enabled;
   final int maxLines;
+  final String? clearLabel;
+  final bool grouped;
+  final bool autofocus;
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.brick;
     final colors = tokens.colors;
-    OutlineInputBorder border(Color color) => OutlineInputBorder(
-      borderRadius: tokens.radius.control,
-      borderSide: BorderSide(color: color, width: tokens.spacing.xxs),
-    );
-    return TextField(
-      controller: controller,
-      onChanged: onChanged,
-      onSubmitted: onSubmitted,
-      keyboardType: keyboardType,
-      textInputAction: textInputAction,
-      obscureText: obscureText,
-      enabled: enabled,
-      maxLines: obscureText ? 1 : maxLines,
-      style: tokens.typography.body.copyWith(color: colors.onSurface),
-      cursorColor: colors.primary,
-      decoration: InputDecoration(
-        labelText: label,
-        hintText: hint,
-        errorText: errorText,
-        filled: true,
-        fillColor: colors.surfaceContainer,
-        labelStyle: tokens.typography.body.copyWith(color: colors.muted),
-        hintStyle: tokens.typography.body.copyWith(color: colors.muted),
-        errorStyle: tokens.typography.caption.copyWith(color: colors.danger),
-        contentPadding: EdgeInsets.symmetric(
-          horizontal: tokens.spacing.md + tokens.spacing.xs,
-          vertical: tokens.spacing.md,
+    final errorText = this.errorText;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _InputField(
+          input: this,
+          clear: switch ((controller, clearLabel)) {
+            (final controller?, final label?) when enabled => _ClearSlot(
+              controller: controller,
+              label: label,
+              onChanged: onChanged,
+            ),
+            _ => null,
+          },
+          fill: grouped ? colors.surfaceRaised : colors.surfaceContainer,
+          error: errorText != null,
         ),
-        enabledBorder: border(colors.surfaceContainer),
-        disabledBorder: border(colors.surfaceContainer),
-        focusedBorder: border(colors.primary),
-        errorBorder: border(colors.danger),
-        focusedErrorBorder: border(colors.danger),
+        if (errorText != null) _InputError(text: errorText),
+      ],
+    );
+  }
+}
+
+class _InputField extends StatelessWidget {
+  const new({
+    required this.input,
+    required this.clear,
+    required this.fill,
+    required this.error,
+  });
+
+  final BrickInput input;
+  final Widget? clear;
+  final Color fill;
+  final bool error;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.brick;
+    final colors = tokens.colors;
+    final spacing = tokens.spacing;
+    final typography = tokens.typography;
+    final caption = typography.footnote.copyWith(
+      color: error ? colors.danger : colors.muted,
+      fontWeight: typography.label.fontWeight,
+    );
+    return AnimatedContainer(
+      duration: tokens.motion.fast,
+      curve: tokens.motion.curve,
+      constraints: BoxConstraints(minHeight: spacing.controlHeight),
+      decoration: ShapeDecoration(
+        color: fill,
+        shape: tokens.radius.shape(
+          tokens.radius.control,
+          side: error
+              ? BorderSide(color: colors.danger, width: spacing.hairline * 2)
+              : BorderSide.none,
+        ),
+      ),
+      child: TextField(
+        controller: input.controller,
+        focusNode: input.focusNode,
+        autofocus: input.autofocus,
+        onChanged: input.onChanged,
+        onSubmitted: input.onSubmitted,
+        keyboardType: input.keyboardType,
+        textInputAction: input.textInputAction,
+        obscureText: input.obscureText,
+        enabled: input.enabled,
+        maxLines: input.obscureText ? 1 : input.maxLines,
+        style: typography.body.copyWith(
+          color: input.enabled ? colors.onSurface : colors.muted,
+        ),
+        cursorColor: colors.primary,
+        decoration: InputDecoration(
+          label: Text(input.label),
+          floatingLabelBehavior: FloatingLabelBehavior.always,
+          labelStyle: caption,
+          floatingLabelStyle: caption,
+          hintText: input.hint,
+          hintStyle: typography.body.copyWith(color: colors.placeholder),
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          disabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          filled: false,
+          isDense: true,
+          contentPadding: EdgeInsetsDirectional.only(
+            start: spacing.md,
+            end: spacing.md,
+            top: spacing.sm + spacing.xxs,
+            bottom: spacing.sm + spacing.xxs,
+          ),
+          suffixIcon: clear,
+          suffixIconConstraints: const BoxConstraints(),
+        ),
+      ),
+    );
+  }
+}
+
+class _ClearSlot extends StatelessWidget {
+  const new({
+    required this.controller,
+    required this.label,
+    required this.onChanged,
+  });
+
+  final TextEditingController controller;
+  final String label;
+  final ValueChanged<String>? onChanged;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: controller,
+    builder: (context, _) => controller.text.isEmpty
+        ? const SizedBox.shrink()
+        : _ClearButton(
+            label: label,
+            onPressed: () {
+              controller.clear();
+              onChanged?.call('');
+            },
+          ),
+  );
+}
+
+class _ClearButton extends StatelessWidget {
+  const new({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.brick;
+    return Semantics(
+      button: true,
+      label: label,
+      onTap: onPressed,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onPressed,
+        child: SizedBox.square(
+          dimension: tokens.spacing.minTapTarget,
+          child: Icon(
+            Icons.cancel_rounded,
+            size: tokens.spacing.md + tokens.spacing.xxs,
+            color: tokens.colors.tertiary,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _InputError extends StatelessWidget {
+  const new({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.brick;
+    final colors = tokens.colors;
+    final style = tokens.typography.footnote.copyWith(color: colors.danger);
+    return Semantics(
+      liveRegion: true,
+      child: Padding(
+        padding: EdgeInsetsDirectional.only(
+          start: tokens.spacing.md,
+          end: tokens.spacing.md,
+          top: tokens.spacing.xs + tokens.spacing.xxs,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              Icons.error_rounded,
+              size: (style.fontSize ?? tokens.spacing.md) + tokens.spacing.xxs,
+              color: colors.danger,
+            ),
+            SizedBox(width: tokens.spacing.xs + tokens.spacing.xxs),
+            Expanded(child: Text(text, style: style)),
+          ],
+        ),
       ),
     );
   }

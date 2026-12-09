@@ -48,7 +48,10 @@ class _BrickOnboardingState extends State<BrickOnboarding> {
       return;
     }
     final motion = context.brick.motion;
-    await _controller.nextPage(duration: motion.slow, curve: motion.emphasized);
+    await _controller.nextPage(
+      duration: motion.slow,
+      curve: motion.springCurve(motion.smooth),
+    );
   }
 
   @override
@@ -99,7 +102,7 @@ class _Page extends StatelessWidget {
     final tokens = context.brick;
     return Center(
       child: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(horizontal: tokens.spacing.md),
+        padding: EdgeInsets.symmetric(horizontal: tokens.spacing.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -110,16 +113,16 @@ class _Page extends StatelessWidget {
               child: Text(
                 page.title,
                 textAlign: TextAlign.center,
-                style: tokens.typography.display.copyWith(
+                style: tokens.typography.title1.copyWith(
                   color: tokens.colors.onSurface,
                 ),
               ),
             ),
-            SizedBox(height: tokens.spacing.md),
+            SizedBox(height: tokens.spacing.sm + tokens.spacing.xs),
             Text(
               page.message,
               textAlign: TextAlign.center,
-              style: tokens.typography.body.copyWith(
+              style: tokens.typography.callout.copyWith(
                 color: tokens.colors.muted,
               ),
             ),
@@ -146,14 +149,16 @@ class _Dots extends StatelessWidget {
           for (var i = 0; i < count; i++)
             AnimatedContainer(
               duration: tokens.motion.standard,
-              curve: tokens.motion.emphasized,
+              curve: tokens.motion.springCurve(tokens.motion.smooth),
               margin: EdgeInsets.symmetric(horizontal: tokens.spacing.xxs),
-              width: i == current ? tokens.spacing.lg : tokens.spacing.sm,
-              height: tokens.spacing.sm,
+              width: i == current
+                  ? tokens.spacing.lg - tokens.spacing.xs
+                  : tokens.spacing.sm - tokens.spacing.xxs / 2,
+              height: tokens.spacing.sm - tokens.spacing.xxs / 2,
               decoration: BoxDecoration(
                 color: i == current
                     ? tokens.colors.primary
-                    : tokens.colors.surfaceContainerHigh,
+                    : tokens.colors.fillStrong,
                 borderRadius: tokens.radius.pill,
               ),
             ),

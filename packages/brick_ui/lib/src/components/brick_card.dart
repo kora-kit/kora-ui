@@ -25,9 +25,56 @@ class BrickCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.brick;
+    final radius = tokens.radius.card;
+    final ink = _ink(tokens);
+    final inner = Padding(
+      padding: padding ?? EdgeInsets.all(tokens.spacing.md),
+      child: DefaultTextStyle.merge(
+        style: TextStyle(color: ink),
+        child: IconTheme.merge(
+          data: IconThemeData(color: ink),
+          child: child,
+        ),
+      ),
+    );
+    final interactive = onTap != null || onLongPress != null;
+    final surface = DecoratedBox(
+      decoration: _decoration(tokens),
+      child: interactive
+          ? BrickPressable(
+              onTap: onTap,
+              onLongPress: onLongPress,
+              semanticLabel: semanticLabel,
+              borderRadius: radius,
+              pressStyle: BrickPressStyle.none,
+              child: inner,
+            )
+          : Material(
+              type: MaterialType.transparency,
+              shape: tokens.radius.shape(radius),
+              clipBehavior: Clip.antiAlias,
+              child: inner,
+            ),
+    );
+    if (!interactive) {
+      return Semantics(container: true, label: semanticLabel, child: surface);
+    }
+    return BrickPressScale(child: surface);
+  }
+
+  ShapeDecoration _decoration(BrickTokens tokens) {
     final colors = tokens.colors;
-    final decoration = BoxDecoration(
-      borderRadius: tokens.radius.card,
+    final raised = tone == BrickCardTone.raised;
+    final edge = raised && tokens.depth.cardEdge
+        ? BorderSide(color: colors.separator, width: tokens.spacing.hairline)
+        : BorderSide.none;
+    return ShapeDecoration(
+      shape: tokens.radius.shape(tokens.radius.card, side: edge),
+      shadows: switch (tone) {
+        BrickCardTone.raised => tokens.depth.card,
+        BrickCardTone.hero => tokens.depth.raised,
+        _ => null,
+      },
       color: switch (tone) {
         BrickCardTone.raised => colors.surfaceRaised,
         BrickCardTone.sunken => colors.surfaceContainer,
@@ -41,34 +88,6 @@ class BrickCard extends StatelessWidget {
               colors: [colors.heroStart, colors.heroEnd],
             )
           : null,
-    );
-    final content = Material(
-      type: MaterialType.transparency,
-      borderRadius: tokens.radius.card,
-      clipBehavior: Clip.antiAlias,
-      child: Ink(
-        decoration: decoration,
-        child: Padding(
-          padding: padding ?? EdgeInsets.all(tokens.spacing.md),
-          child: DefaultTextStyle.merge(
-            style: TextStyle(color: _ink(tokens)),
-            child: IconTheme.merge(
-              data: IconThemeData(color: _ink(tokens)),
-              child: child,
-            ),
-          ),
-        ),
-      ),
-    );
-    if (onTap == null && onLongPress == null) {
-      return Semantics(container: true, label: semanticLabel, child: content);
-    }
-    return BrickPressable(
-      onTap: onTap,
-      onLongPress: onLongPress,
-      semanticLabel: semanticLabel,
-      borderRadius: tokens.radius.card,
-      child: content,
     );
   }
 

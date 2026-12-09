@@ -28,7 +28,7 @@ class BrickStatRing extends StatelessWidget {
     final ink = onHero ? colors.onHero : colors.onSurface;
     final track = onHero
         ? colors.onHero.withValues(alpha: 0.22)
-        : colors.surfaceContainerHigh;
+        : colors.fillStrong;
     final fill = onHero ? colors.onHero : colors.primary;
     return Semantics(
       label: label,
@@ -45,7 +45,7 @@ class BrickStatRing extends StatelessWidget {
               fraction: animated,
               track: track,
               fill: fill,
-              stroke: dimension * 0.09,
+              stroke: dimension * 0.08,
             ),
             child: child,
           ),
@@ -58,12 +58,16 @@ class BrickStatRing extends StatelessWidget {
                   children: [
                     Text(
                       value,
-                      style: tokens.typography.display.copyWith(color: ink),
+                      style: tokens.typography.display.copyWith(
+                        color: ink,
+                        fontFeatures: tokens.typography.hero.fontFeatures,
+                      ),
                     ),
                     Text(
                       label,
-                      style: tokens.typography.caption.copyWith(
-                        color: ink.withValues(alpha: 0.8),
+                      style: tokens.typography.footnote.copyWith(
+                        color: onHero ? ink : colors.muted,
+                        fontWeight: tokens.typography.label.fontWeight,
                       ),
                     ),
                   ],
@@ -103,7 +107,7 @@ class _RingPainter extends CustomPainter {
     canvas.drawArc(
       arc,
       -math.pi / 2,
-      math.pi * 2 * fraction,
+      math.pi * 2 * fraction.clamp(0, 1),
       false,
       base..color = fill,
     );

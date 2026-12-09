@@ -22,66 +22,88 @@ class BrickShutter extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.brick;
     final colors = tokens.colors;
-    final outer = tokens.spacing.xxxl + tokens.spacing.md;
-    final ring = tokens.spacing.xs;
     final enabled = onPressed != null && !busy;
-    return Opacity(
-      opacity: enabled || busy ? 1 : 0.45,
-      child: BrickPressable(
-        onTap: enabled ? onPressed : null,
-        haptic: BrickHapticKind.impact,
-        semanticLabel: label,
-        borderRadius: tokens.radius.pill,
-        child: Padding(
-          padding: EdgeInsets.all(tokens.spacing.xs),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox.square(
-                dimension: outer,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: armed ? colors.primary : colors.muted,
-                      width: ring,
-                    ),
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.all(ring * 1.5),
-                    child: AnimatedContainer(
-                      duration: tokens.motion.standard,
-                      curve: tokens.motion.emphasized,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: colors.onSurface,
-                      ),
-                      child: busy
-                          ? Padding(
-                              padding: EdgeInsets.all(tokens.spacing.lg),
-                              child: CircularProgressIndicator(
-                                strokeWidth: ring / 1.5,
-                                color: colors.primary,
-                              ),
-                            )
-                          : null,
-                    ),
+    return BrickPressable(
+      onTap: enabled ? onPressed : null,
+      haptic: BrickHapticKind.impact,
+      semanticLabel: label,
+      borderRadius: tokens.radius.pill,
+      child: Padding(
+        padding: EdgeInsets.all(tokens.spacing.xs),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _ShutterFace(armed: armed, busy: busy, enabled: enabled),
+            if (showLabel) ...[
+              SizedBox(height: tokens.spacing.xs + tokens.spacing.xxs),
+              ExcludeSemantics(
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: tokens.typography.caption.copyWith(
+                    color: colors.muted,
                   ),
                 ),
               ),
-              if (showLabel) ...[
-                SizedBox(height: tokens.spacing.xs),
-                ExcludeSemantics(
-                  child: Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    style: tokens.typography.caption.copyWith(
-                      color: colors.muted,
-                    ),
-                  ),
-                ),
-              ],
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ShutterFace extends StatelessWidget {
+  const new({required this.armed, required this.busy, required this.enabled});
+
+  final bool armed;
+  final bool busy;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.brick;
+    final colors = tokens.colors;
+    final motion = tokens.motion;
+    final outer = tokens.spacing.xxxl + tokens.spacing.md;
+    final ring = tokens.spacing.xs;
+    final ringColor = switch ((enabled || busy, armed)) {
+      (false, _) => colors.tertiary,
+      (true, true) => colors.primary,
+      (true, false) => colors.onSurface,
+    };
+    return SizedBox.square(
+      dimension: outer,
+      child: AnimatedContainer(
+        duration: motion.standard,
+        curve: motion.curve,
+        padding: EdgeInsets.all(ring + ring / 2),
+        decoration: ShapeDecoration(
+          shape: CircleBorder(
+            side: BorderSide(color: ringColor, width: ring),
+          ),
+        ),
+        child: AnimatedScale(
+          scale: busy ? motion.pressScale * motion.pressScale : 1,
+          duration: motion.slow,
+          curve: motion.springCurve(motion.springy),
+          child: AnimatedContainer(
+            duration: motion.standard,
+            curve: motion.curve,
+            decoration: ShapeDecoration(
+              shape: const CircleBorder(),
+              color: enabled || busy ? colors.onSurface : colors.fillStrong,
+            ),
+            child: busy
+                ? Padding(
+                    padding: EdgeInsets.all(tokens.spacing.lg),
+                    child: CircularProgressIndicator(
+                      strokeWidth: ring / 1.5,
+                      strokeCap: StrokeCap.round,
+                      color: colors.primary,
+                    ),
+                  )
+                : null,
           ),
         ),
       ),

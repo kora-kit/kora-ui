@@ -36,20 +36,24 @@ class BrickBadge extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       child: DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: fill,
-          borderRadius: tokens.radius.pill,
+          shape: tokens.radius.shape(tokens.radius.pill),
         ),
         child: Padding(
           padding: EdgeInsets.symmetric(
             horizontal: tokens.spacing.sm,
-            vertical: tokens.spacing.xs,
+            vertical: tokens.spacing.xxs + tokens.spacing.xxs / 2,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[
-                Icon(icon, size: tokens.spacing.md, color: accent),
+                Icon(
+                  icon,
+                  size: tokens.spacing.md - tokens.spacing.xxs,
+                  color: accent,
+                ),
                 SizedBox(width: tokens.spacing.xs),
               ],
               Flexible(

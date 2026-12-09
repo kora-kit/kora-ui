@@ -40,22 +40,21 @@ class BrickAsyncView<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.brick;
+    final motion = tokens.motion;
     final child = switch (state) {
-      BrickLoading<T>() => Center(
-        key: const ValueKey('brick-async-loading'),
-        child: CircularProgressIndicator(
-          color: tokens.colors.primary,
-          strokeWidth: tokens.spacing.xs,
-          strokeCap: StrokeCap.round,
-        ),
+      BrickLoading<T>() => const Center(
+        key: ValueKey('brick-async-loading'),
+        child: CircularProgressIndicator.adaptive(),
       ),
       BrickLoadFailed<T>(:final failure) => error(context, failure),
       BrickLoaded<T>(:final value) =>
         (isEmpty?.call(value) ?? false) ? empty(context) : data(context, value),
     };
     return AnimatedSwitcher(
-      duration: tokens.motion.standard,
-      switchInCurve: tokens.motion.emphasized,
+      duration: motion.standard,
+      reverseDuration: motion.fast,
+      switchInCurve: motion.springCurve(motion.smooth),
+      switchOutCurve: motion.exit,
       child: child,
     );
   }

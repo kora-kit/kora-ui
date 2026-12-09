@@ -20,44 +20,46 @@ class BrickStatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.brick;
     final colors = tokens.colors;
+    final spacing = tokens.spacing;
     final (ink, fill) = switch (tone) {
       BrickTone.neutral => (colors.onSurface, colors.surfaceContainerHigh),
-      BrickTone.success => (colors.success, colors.successContainer),
-      BrickTone.warning => (colors.warning, colors.warningContainer),
-      BrickTone.danger => (colors.danger, colors.dangerContainer),
+      _ => tone.colorsIn(colors),
     };
     final icon = this.icon;
-    final dot = tokens.spacing.sm;
     return Semantics(
       liveRegion: live,
       label: label,
       child: ExcludeSemantics(
         child: AnimatedContainer(
           duration: tokens.motion.standard,
-          curve: tokens.motion.emphasized,
+          curve: tokens.motion.springCurve(tokens.motion.smooth),
           padding: EdgeInsets.symmetric(
-            horizontal: tokens.spacing.sm + tokens.spacing.xs,
-            vertical: tokens.spacing.xs + tokens.spacing.xxs,
+            horizontal: spacing.sm + spacing.xs,
+            vertical: spacing.xs + spacing.xxs,
           ),
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: fill,
-            borderRadius: tokens.radius.pill,
+            shape: const StadiumBorder(),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null)
-                Icon(icon, size: tokens.spacing.md, color: ink)
+                Icon(icon, size: spacing.md, color: ink)
               else
                 DecoratedBox(
                   decoration: BoxDecoration(color: ink, shape: BoxShape.circle),
-                  child: SizedBox.square(dimension: dot),
+                  child: SizedBox.square(dimension: spacing.sm - spacing.xxs),
                 ),
-              SizedBox(width: tokens.spacing.xs + tokens.spacing.xxs),
+              SizedBox(width: spacing.xs + spacing.xxs),
               Flexible(
                 child: Text(
                   label.toUpperCase(),
-                  style: tokens.typography.mono.copyWith(color: ink),
+                  style: tokens.typography.caption2.copyWith(
+                    color: ink,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: tokens.typography.mono.letterSpacing,
+                  ),
                 ),
               ),
             ],

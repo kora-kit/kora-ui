@@ -166,15 +166,19 @@ class _Tile<T> extends StatelessWidget {
       label: label,
       child: Material(
         color: colors.surfaceRaised,
-        shape: RoundedRectangleBorder(
-          borderRadius: tokens.radius.card,
+        shape: tokens.radius.shape(
+          tokens.radius.control,
           side: BorderSide(
-            color: isSelected ? colors.primary : colors.outline,
-            width: isSelected ? tokens.spacing.xs : tokens.spacing.xxs / 2,
+            color: isSelected ? colors.primary : colors.separator,
+            width: isSelected
+                ? tokens.spacing.xs - tokens.spacing.xxs / 2
+                : tokens.spacing.hairline,
           ),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
+          splashFactory: NoSplash.splashFactory,
+          highlightColor: colors.fill,
           onTap: _tap,
           onLongPress: _longPress,
           child: Stack(
@@ -203,6 +207,11 @@ class _SelectedBadge extends StatelessWidget {
         decoration: BoxDecoration(
           color: tokens.colors.primary,
           shape: BoxShape.circle,
+          border: Border.all(
+            color: tokens.colors.onPrimary,
+            width: tokens.spacing.xxs - tokens.spacing.xxs / 4,
+          ),
+          boxShadow: tokens.depth.card,
         ),
         child: Padding(
           padding: EdgeInsets.all(tokens.spacing.xxs),

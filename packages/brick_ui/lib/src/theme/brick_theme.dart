@@ -147,7 +147,7 @@ abstract final class BrickTheme {
         backgroundColor: c.surfaceRaised,
         modalBackgroundColor: c.surfaceRaised,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedSuperellipseBorder(borderRadius: r.sheet),
+        shape: RoundedRectangleBorder(borderRadius: r.sheet),
         showDragHandle: false,
       ),
       snackBarTheme: SnackBarThemeData(

@@ -1,3 +1,4 @@
+import 'package:brick_ui/src/components/brick_glass.dart';
 import 'package:brick_ui/src/feedback/brick_pressable.dart';
 import 'package:brick_ui/src/tokens/brick_tokens.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,28 +27,20 @@ class BrickNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.brick;
-    final colors = tokens.colors;
     return SafeArea(
       top: false,
       minimum: EdgeInsets.fromLTRB(
-        tokens.spacing.md,
+        tokens.spacing.page,
         0,
-        tokens.spacing.md,
+        tokens.spacing.page,
         tokens.spacing.sm,
       ),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colors.surfaceRaised,
-          borderRadius: tokens.radius.pill,
-          border: Border.all(color: colors.outline),
-          boxShadow: [
-            BoxShadow(
-              color: colors.scrim.withValues(alpha: 0.12),
-              blurRadius: tokens.spacing.lg,
-              offset: Offset(0, tokens.spacing.xs),
-            ),
-          ],
-        ),
+      child: BrickGlass(
+        tint: BrickGlassTint.chrome,
+        thickness: BrickGlassThickness.thick,
+        edge: BrickGlassEdge.all,
+        borderRadius: tokens.radius.pill,
+        floating: true,
         child: Padding(
           padding: EdgeInsets.all(tokens.spacing.xs + tokens.spacing.xxs),
           child: Row(
@@ -79,7 +72,7 @@ class _NavTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.brick;
     final colors = tokens.colors;
-    final ink = selected ? colors.onPrimary : colors.muted;
+    final ink = selected ? colors.primary : colors.muted;
     return Semantics(
       selected: selected,
       inMutuallyExclusiveGroup: true,
@@ -90,15 +83,17 @@ class _NavTab extends StatelessWidget {
         borderRadius: tokens.radius.pill,
         child: AnimatedContainer(
           duration: tokens.motion.standard,
-          curve: tokens.motion.emphasized,
+          curve: tokens.motion.springCurve(tokens.motion.smooth),
           constraints: BoxConstraints(minHeight: tokens.spacing.minTapTarget),
           padding: EdgeInsets.symmetric(
             horizontal: tokens.spacing.sm,
             vertical: tokens.spacing.xs,
           ),
-          decoration: BoxDecoration(
-            color: selected ? colors.primary : null,
-            borderRadius: tokens.radius.pill,
+          decoration: ShapeDecoration(
+            color: selected
+                ? colors.primaryTint
+                : colors.primaryTint.withAlpha(0),
+            shape: tokens.radius.shape(tokens.radius.pill),
           ),
           child: ExcludeSemantics(
             child: Row(
@@ -123,6 +118,48 @@ class _NavTab extends StatelessWidget {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class BrickLargeTitle extends StatelessWidget {
+  const new({required this.title, this.subtitle, super.key});
+
+  final String title;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.brick;
+    final subtitle = this.subtitle;
+    return Padding(
+      padding: EdgeInsetsDirectional.fromSTEB(
+        tokens.spacing.page,
+        tokens.spacing.xxs,
+        tokens.spacing.page,
+        tokens.spacing.sm,
+      ),
+      child: Semantics(
+        header: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: tokens.typography.display.copyWith(
+                color: tokens.colors.onSurface,
+              ),
+            ),
+            if (subtitle != null)
+              Text(
+                subtitle,
+                style: tokens.typography.subheadline.copyWith(
+                  color: tokens.colors.muted,
+                ),
+              ),
+          ],
         ),
       ),
     );

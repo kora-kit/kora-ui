@@ -41,14 +41,18 @@ class BrickConfirmSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.brick;
+    final colors = tokens.colors;
     final navigator = Navigator.of(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        _Mark(destructive: destructive),
+        SizedBox(height: tokens.spacing.md),
         Text(
           message,
-          style: tokens.typography.body.copyWith(color: tokens.colors.muted),
+          textAlign: TextAlign.center,
+          style: tokens.typography.callout.copyWith(color: colors.muted),
         ),
         SizedBox(height: tokens.spacing.lg),
         BrickButton(
@@ -57,7 +61,6 @@ class BrickConfirmSheet extends StatelessWidget {
           variant: destructive
               ? BrickButtonVariant.danger
               : BrickButtonVariant.primary,
-          icon: destructive ? Icons.warning_amber_rounded : null,
           onPressed: () => navigator.pop(true),
         ),
         SizedBox(height: tokens.spacing.sm),
@@ -68,6 +71,39 @@ class BrickConfirmSheet extends StatelessWidget {
           onPressed: () => navigator.pop(false),
         ),
       ],
+    );
+  }
+}
+
+class _Mark extends StatelessWidget {
+  const new({required this.destructive});
+
+  final bool destructive;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.brick;
+    final colors = tokens.colors;
+    final spacing = tokens.spacing;
+    return ExcludeSemantics(
+      child: Center(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: destructive ? colors.dangerContainer : colors.primaryTint,
+          ),
+          child: SizedBox.square(
+            dimension: spacing.xxxl,
+            child: Icon(
+              destructive
+                  ? Icons.warning_amber_rounded
+                  : Icons.help_outline_rounded,
+              size: spacing.xl,
+              color: destructive ? colors.danger : colors.primary,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

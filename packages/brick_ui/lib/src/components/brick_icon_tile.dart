@@ -8,6 +8,7 @@ class BrickIconTile extends StatelessWidget {
     this.hue = BrickHue.accent,
     this.size,
     this.soft = false,
+    this.borderRadius,
     super.key,
   });
 
@@ -15,6 +16,7 @@ class BrickIconTile extends StatelessWidget {
   final BrickHue hue;
   final double? size;
   final bool soft;
+  final BorderRadius? borderRadius;
 
   @override
   Widget build(BuildContext context) {
@@ -22,17 +24,31 @@ class BrickIconTile extends StatelessWidget {
     final colors = tokens.colors;
     final dimension = size ?? tokens.spacing.iconTile;
     final fill = colors.hue(hue);
+    final radius =
+        borderRadius ??
+        (dimension > tokens.spacing.rowIcon
+            ? tokens.radius.control
+            : tokens.radius.small);
+    final tint = soft ? colors.primaryTint.a : 0.0;
+    final decoration = ShapeDecoration(
+      shape: tokens.radius.shape(radius),
+      color: soft ? fill.withValues(alpha: tint) : null,
+      gradient: soft
+          ? null
+          : LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color.lerp(fill, colors.onHue, 0.14) ?? fill, fill],
+            ),
+    );
     return ExcludeSemantics(
       child: SizedBox.square(
         dimension: dimension,
         child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: soft ? fill.withValues(alpha: 0.16) : fill,
-            borderRadius: BorderRadius.circular(dimension * 0.32),
-          ),
+          decoration: decoration,
           child: Icon(
             icon,
-            size: dimension * 0.5,
+            size: dimension * 0.58,
             color: soft ? fill : colors.onHue,
           ),
         ),

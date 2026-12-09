@@ -40,14 +40,17 @@ class BrickCardItem extends StatelessWidget {
     return BrickCard(
       onTap: onTap,
       onLongPress: onLongPress,
-      padding: EdgeInsets.all(tokens.spacing.sm + tokens.spacing.xs),
+      padding: EdgeInsetsDirectional.symmetric(
+        horizontal: tokens.spacing.md,
+        vertical: tokens.spacing.sm + tokens.spacing.xs,
+      ),
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: tokens.spacing.iconTile),
         child: Row(
           children: [
             if (icon != null) ...[
               BrickIconTile(icon: icon, hue: hue),
-              SizedBox(width: tokens.spacing.sm + tokens.spacing.xs),
+              SizedBox(width: tokens.spacing.md - tokens.spacing.xs),
             ],
             Expanded(
               child: Column(
@@ -63,7 +66,7 @@ class BrickCardItem extends StatelessWidget {
                   if (subtitle != null)
                     Text(
                       subtitle,
-                      style: tokens.typography.caption.copyWith(
+                      style: tokens.typography.footnote.copyWith(
                         color: colors.muted,
                       ),
                     ),
@@ -74,8 +77,9 @@ class BrickCardItem extends StatelessWidget {
               SizedBox(width: tokens.spacing.sm),
               Text(
                 value,
-                style: tokens.typography.label.copyWith(
-                  color: colors.onSurface,
+                style: tokens.typography.callout.copyWith(
+                  color: colors.muted,
+                  fontWeight: tokens.typography.label.fontWeight,
                 ),
               ),
             ],
@@ -86,7 +90,8 @@ class BrickCardItem extends StatelessWidget {
               SizedBox(width: tokens.spacing.xs),
               Icon(
                 rtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
-                color: colors.muted,
+                size: tokens.spacing.lg,
+                color: colors.tertiary,
               ),
             ],
           ],

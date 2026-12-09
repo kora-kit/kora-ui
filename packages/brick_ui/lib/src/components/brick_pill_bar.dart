@@ -1,3 +1,4 @@
+import 'package:brick_ui/src/components/brick_chip.dart';
 import 'package:brick_ui/src/feedback/brick_pressable.dart';
 import 'package:brick_ui/src/tokens/brick_tokens.dart';
 import 'package:material_ui/material_ui.dart';
@@ -38,7 +39,7 @@ class BrickPillBar<T> extends StatelessWidget {
       child: Row(
         children: [
           for (final (index, pill) in pills.indexed) ...[
-            if (index > 0) SizedBox(width: spacing.xs + spacing.xxs),
+            if (index > 0) SizedBox(width: spacing.sm),
             _PillButton<T>(
               pill: pill,
               selected: pill.value == selected,
@@ -47,7 +48,7 @@ class BrickPillBar<T> extends StatelessWidget {
             ),
           ],
           if (trailing case final trailing?) ...[
-            SizedBox(width: spacing.xs + spacing.xxs),
+            SizedBox(width: spacing.sm),
             trailing,
           ],
         ],
@@ -72,11 +73,8 @@ class _PillButton<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.brick;
-    final colors = tokens.colors;
     final onChanged = this.onChanged;
     final onLongPress = this.onLongPress;
-    final ink = selected ? colors.surface : colors.onSurface;
-    final icon = pill.icon;
     return Semantics(
       selected: selected,
       inMutuallyExclusiveGroup: true,
@@ -87,29 +85,11 @@ class _PillButton<T> extends StatelessWidget {
         semanticLabel: pill.label,
         borderRadius: tokens.radius.pill,
         child: ExcludeSemantics(
-          child: AnimatedContainer(
-            duration: tokens.motion.standard,
-            curve: tokens.motion.emphasized,
-            constraints: BoxConstraints(minHeight: tokens.spacing.minTapTarget),
-            alignment: Alignment.center,
-            padding: EdgeInsets.symmetric(horizontal: tokens.spacing.md),
-            decoration: BoxDecoration(
-              color: selected ? colors.onSurface : colors.surfaceContainerHigh,
-              borderRadius: tokens.radius.pill,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (icon != null) ...[
-                  Icon(icon, size: tokens.spacing.md, color: ink),
-                  SizedBox(width: tokens.spacing.xs + tokens.spacing.xxs),
-                ],
-                Text(
-                  pill.label,
-                  style: tokens.typography.label.copyWith(color: ink),
-                ),
-              ],
-            ),
+          child: BrickCapsule(
+            label: pill.label,
+            icon: pill.icon,
+            selected: selected,
+            enabled: onChanged != null || onLongPress != null,
           ),
         ),
       ),

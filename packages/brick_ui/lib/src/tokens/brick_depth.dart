@@ -24,6 +24,13 @@ class BrickDepth {
         offset: Offset(0, 16),
       ),
     ],
+    this.knob = const [
+      BoxShadow(color: Color(0x2E0B0B14), blurRadius: 8, offset: Offset(0, 3)),
+    ],
+    this.thumb = const [
+      BoxShadow(color: Color(0x1F0B0B14), blurRadius: 8, offset: Offset(0, 2)),
+      BoxShadow(color: Color(0x0A0B0B14), blurRadius: 1),
+    ],
     this.cardEdge = false,
   });
 
@@ -43,11 +50,19 @@ class BrickDepth {
         offset: Offset(0, 16),
       ),
     ],
+    knob: [
+      BoxShadow(color: Color(0x40000000), blurRadius: 8, offset: Offset(0, 3)),
+    ],
+    thumb: [
+      BoxShadow(color: Color(0x33000000), blurRadius: 8, offset: Offset(0, 2)),
+    ],
     cardEdge: true,
   );
 
   final List<BoxShadow> card;
   final List<BoxShadow> raised;
   final List<BoxShadow> floating;
+  final List<BoxShadow> knob;
+  final List<BoxShadow> thumb;
   final bool cardEdge;
 }

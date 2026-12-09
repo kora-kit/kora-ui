@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:brick_ui/src/components/brick_icon_tile.dart';
+import 'package:brick_ui/src/components/brick_list_item.dart';
 import 'package:brick_ui/src/feedback/brick_haptics.dart';
 import 'package:brick_ui/src/tokens/brick_colors.dart';
 import 'package:brick_ui/src/tokens/brick_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
-class BrickSwitch extends StatelessWidget {
+class BrickSwitch extends StatefulWidget {
   const new({
     required this.value,
     required this.onChanged,
@@ -18,76 +18,126 @@ class BrickSwitch extends StatelessWidget {
   final ValueChanged<bool>? onChanged;
   final String? semanticLabel;
 
+  @override
+  State<BrickSwitch> createState() => _BrickSwitchState();
+}
+
+class _BrickSwitchState extends State<BrickSwitch> {
+  bool _pressed = false;
+  double _drag = 0;
+
+  bool get _enabled => widget.onChanged != null;
+
+  void _press(bool pressed) {
+    if (_pressed != pressed && mounted) setState(() => _pressed = pressed);
+  }
+
   void _toggle() {
-    final onChanged = this.onChanged;
+    final onChanged = widget.onChanged;
+    _press(false);
     if (onChanged == null) return;
     unawaited(BrickHaptics.selection());
-    onChanged(!value);
+    onChanged(!widget.value);
   }
+
+  void _endDrag(DragEndDetails details) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final towardEnd = (rtl ? -_drag : _drag) > 0;
+    _drag = 0;
+    towardEnd != widget.value ? _toggle() : _press(false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final spacing = context.brick.spacing;
+    final enabled = _enabled;
+    return Semantics(
+      toggled: widget.value,
+      enabled: enabled,
+      label: widget.semanticLabel,
+      onTap: enabled ? _toggle : null,
+      child: ExcludeSemantics(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: enabled ? (_) => _press(true) : null,
+          onTapCancel: () => _press(false),
+          onTap: enabled ? _toggle : null,
+          onHorizontalDragStart: enabled
+              ? (_) {
+                  _drag = 0;
+                  _press(true);
+                }
+              : null,
+          onHorizontalDragUpdate: enabled
+              ? (details) => _drag += details.delta.dx
+              : null,
+          onHorizontalDragEnd: enabled ? _endDrag : null,
+          onHorizontalDragCancel: () => _press(false),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: spacing.minTapTarget,
+              minHeight: spacing.minTapTarget,
+            ),
+            child: Center(
+              widthFactor: 1,
+              child: _SwitchTrack(
+                value: widget.value,
+                pressed: _pressed,
+                enabled: enabled,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SwitchTrack extends StatelessWidget {
+  const new({
+    required this.value,
+    required this.pressed,
+    required this.enabled,
+  });
+
+  final bool value;
+  final bool pressed;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.brick;
     final colors = tokens.colors;
-    final enabled = onChanged != null;
-    final width = tokens.spacing.xxl + tokens.spacing.xs;
-    final height = tokens.spacing.xl - tokens.spacing.xxs;
-    final knob = height - tokens.spacing.xs * 2;
-    return Semantics(
-      toggled: value,
-      enabled: enabled,
-      label: semanticLabel,
-      onTap: enabled ? _toggle : null,
-      child: ExcludeSemantics(
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: enabled ? _toggle : null,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minWidth: tokens.spacing.minTapTarget,
-              minHeight: tokens.spacing.minTapTarget,
-            ),
-            child: Center(
-              widthFactor: 1,
-              child: Opacity(
-                opacity: enabled ? 1 : 0.45,
-                child: AnimatedContainer(
-                  duration: tokens.motion.standard,
-                  curve: tokens.motion.emphasized,
-                  width: width,
-                  height: height,
-                  padding: EdgeInsets.all(tokens.spacing.xs),
-                  decoration: BoxDecoration(
-                    color: value ? colors.primary : colors.surfaceContainerHigh,
-                    borderRadius: tokens.radius.pill,
-                    border: Border.all(
-                      color: value ? colors.primary : colors.outline,
-                    ),
-                  ),
-                  child: AnimatedAlign(
-                    duration: tokens.motion.standard,
-                    curve: tokens.motion.bounce,
-                    alignment: value
-                        ? AlignmentDirectional.centerEnd
-                        : AlignmentDirectional.centerStart,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: value ? colors.onPrimary : colors.surfaceRaised,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: colors.scrim.withValues(alpha: 0.18),
-                            blurRadius: tokens.spacing.xs,
-                            offset: Offset(0, tokens.spacing.xxs / 2),
-                          ),
-                        ],
-                      ),
-                      child: SizedBox.square(dimension: knob),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+    final spacing = tokens.spacing;
+    final motion = tokens.motion;
+    final height = spacing.xl - spacing.xxs;
+    final knob = height - spacing.xxs * 2;
+    final spring = motion.springCurve(motion.springy);
+    return AnimatedContainer(
+      duration: motion.standard,
+      curve: motion.curve,
+      width: spacing.xxl + spacing.xs,
+      height: height,
+      padding: EdgeInsets.all(spacing.xxs),
+      decoration: ShapeDecoration(
+        color: value ? colors.toggleOn : colors.fillStrong,
+        shape: tokens.radius.shape(tokens.radius.pill),
+      ),
+      child: AnimatedAlign(
+        duration: motion.slow,
+        curve: spring,
+        alignment: value
+            ? AlignmentDirectional.centerEnd
+            : AlignmentDirectional.centerStart,
+        child: AnimatedContainer(
+          duration: motion.standard,
+          curve: spring,
+          width: pressed ? knob + spacing.sm - spacing.xxs : knob,
+          height: knob,
+          decoration: ShapeDecoration(
+            color: enabled ? colors.onHue : colors.surfaceContainerHigh,
+            shape: tokens.radius.shape(tokens.radius.pill),
+            shadows: tokens.depth.knob,
           ),
         ),
       ),
@@ -115,77 +165,21 @@ class BrickSwitchItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.brick;
-    final colors = tokens.colors;
-    final subtitle = this.subtitle;
-    final icon = this.icon;
     final onChanged = this.onChanged;
-    final enabled = onChanged != null;
-    void toggle() {
-      if (onChanged == null) return;
-      unawaited(BrickHaptics.selection());
-      onChanged(!value);
-    }
-
     return MergeSemantics(
       child: Semantics(
         toggled: value,
-        enabled: enabled,
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            borderRadius: tokens.radius.control,
-            onTap: enabled ? toggle : null,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: tokens.spacing.controlHeight,
-              ),
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: tokens.spacing.sm,
-                  vertical: tokens.spacing.xs,
-                ),
-                child: Row(
-                  children: [
-                    if (icon != null) ...[
-                      BrickIconTile(
-                        icon: icon,
-                        hue: hue,
-                        soft: true,
-                        size: tokens.spacing.xl + tokens.spacing.xs,
-                      ),
-                      SizedBox(width: tokens.spacing.md),
-                    ],
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            title,
-                            style: tokens.typography.body.copyWith(
-                              color: colors.onSurface,
-                              fontWeight: tokens.typography.label.fontWeight,
-                            ),
-                          ),
-                          if (subtitle != null)
-                            Text(
-                              subtitle,
-                              style: tokens.typography.caption.copyWith(
-                                color: colors.muted,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(width: tokens.spacing.sm),
-                    ExcludeSemantics(
-                      child: BrickSwitch(value: value, onChanged: onChanged),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+        enabled: onChanged != null,
+        child: BrickListItem(
+          title: title,
+          subtitle: subtitle,
+          icon: icon,
+          hue: hue,
+          muted: onChanged == null,
+          showChevron: false,
+          onTap: onChanged == null ? null : () => onChanged(!value),
+          trailing: ExcludeSemantics(
+            child: BrickSwitch(value: value, onChanged: onChanged),
           ),
         ),
       ),

@@ -1,5 +1,17 @@
+import 'package:brick_ui/src/tokens/brick_colors.dart';
 import 'package:brick_ui/src/tokens/brick_tokens.dart';
 import 'package:material_ui/material_ui.dart';
+
+part 'brick_storage_meter_segments.dart';
+
+@immutable
+class BrickMeterSegment {
+  const new({required this.fraction, required this.hue, this.label});
+
+  final double fraction;
+  final BrickHue hue;
+  final String? label;
+}
 
 class BrickStorageMeter extends StatelessWidget {
   const new({
@@ -7,6 +19,7 @@ class BrickStorageMeter extends StatelessWidget {
     required this.valueLabel,
     this.fraction,
     this.detail,
+    this.segments,
     super.key,
   });
 
@@ -14,6 +27,7 @@ class BrickStorageMeter extends StatelessWidget {
   final String valueLabel;
   final double? fraction;
   final String? detail;
+  final List<BrickMeterSegment>? segments;
 
   double? get _shown {
     final fraction = this.fraction;
@@ -27,10 +41,12 @@ class BrickStorageMeter extends StatelessWidget {
     final colors = tokens.colors;
     final shown = _shown;
     final detail = this.detail;
+    final segments = this.segments ?? const <BrickMeterSegment>[];
+    final named = [for (final segment in segments) ?segment.label];
     return Semantics(
       container: true,
       label: label,
-      value: valueLabel,
+      value: [valueLabel, ...named].join(', '),
       excludeSemantics: true,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -42,8 +58,8 @@ class BrickStorageMeter extends StatelessWidget {
             children: [
               Text(
                 label,
-                style: tokens.typography.label.copyWith(
-                  color: colors.onSurface,
+                style: tokens.typography.subheadline.copyWith(
+                  color: colors.muted,
                 ),
               ),
               Text(
@@ -54,15 +70,23 @@ class BrickStorageMeter extends StatelessWidget {
               ),
             ],
           ),
-          if (shown != null) ...[
+          if (segments.isNotEmpty) ...[
             SizedBox(height: tokens.spacing.sm),
-            ClipRRect(
+            _SegmentBar(segments: segments),
+            if (named.isNotEmpty) ...[
+              SizedBox(height: tokens.spacing.sm),
+              _Legend(segments: segments),
+            ],
+          ] else if (shown != null) ...[
+            SizedBox(height: tokens.spacing.sm),
+            ClipRSuperellipse(
               borderRadius: tokens.radius.pill,
               child: LinearProgressIndicator(
                 value: shown,
-                minHeight: tokens.spacing.md - tokens.spacing.xs,
+                minHeight: tokens.spacing.sm,
                 color: colors.primary,
-                backgroundColor: colors.surfaceContainerHigh,
+                backgroundColor: colors.fillStrong,
+                borderRadius: tokens.radius.pill,
               ),
             ),
           ],
@@ -70,7 +94,7 @@ class BrickStorageMeter extends StatelessWidget {
             SizedBox(height: tokens.spacing.xs),
             Text(
               detail,
-              style: tokens.typography.caption.copyWith(color: colors.muted),
+              style: tokens.typography.footnote.copyWith(color: colors.muted),
             ),
           ],
         ],

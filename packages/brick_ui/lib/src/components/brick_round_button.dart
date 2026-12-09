@@ -28,53 +28,50 @@ class BrickRoundButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.brick;
     final colors = tokens.colors;
+    final onPressed = this.onPressed;
     final (fill, ink) = switch (tone) {
-      BrickRoundTone.neutral => (colors.surfaceRaised, colors.onSurface),
+      _ when onPressed == null => (colors.fill, colors.tertiary),
+      BrickRoundTone.neutral => (colors.chrome, colors.onSurface),
       BrickRoundTone.accent => (colors.primary, colors.onPrimary),
       BrickRoundTone.danger => (colors.dangerContainer, colors.danger),
       BrickRoundTone.success => (colors.successContainer, colors.success),
     };
     final size = large
         ? tokens.spacing.xxxl + tokens.spacing.sm
-        : tokens.spacing.controlHeight;
-    final onPressed = this.onPressed;
-    return Opacity(
-      opacity: onPressed == null ? 0.45 : 1,
-      child: BrickPressable(
-        onTap: onPressed,
-        haptic: haptic,
-        semanticLabel: label,
-        borderRadius: tokens.radius.card,
-        child: ExcludeSemantics(
-          child: Padding(
-            padding: EdgeInsets.all(tokens.spacing.xs),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                DecoratedBox(
-                  decoration: ShapeDecoration(
-                    color: fill,
-                    shape: CircleBorder(
-                      side: BorderSide(color: colors.outline),
-                    ),
-                  ),
-                  child: SizedBox.square(
-                    dimension: size,
-                    child: Icon(icon, color: ink, size: size * 0.42),
+        : tokens.spacing.controlHeight + tokens.spacing.xs;
+    return BrickPressable(
+      onTap: onPressed,
+      haptic: haptic,
+      semanticLabel: label,
+      borderRadius: tokens.radius.card,
+      child: ExcludeSemantics(
+        child: Padding(
+          padding: EdgeInsets.all(tokens.spacing.xs),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedContainer(
+                duration: tokens.motion.standard,
+                curve: tokens.motion.curve,
+                width: size,
+                height: size,
+                decoration: ShapeDecoration(
+                  color: fill,
+                  shape: const CircleBorder(),
+                ),
+                child: Icon(icon, color: ink, size: size * 0.42),
+              ),
+              if (showLabel) ...[
+                SizedBox(height: tokens.spacing.xs + tokens.spacing.xxs),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: tokens.typography.caption.copyWith(
+                    color: onPressed == null ? colors.tertiary : colors.muted,
                   ),
                 ),
-                if (showLabel) ...[
-                  SizedBox(height: tokens.spacing.xs),
-                  Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    style: tokens.typography.caption.copyWith(
-                      color: colors.muted,
-                    ),
-                  ),
-                ],
               ],
-            ),
+            ],
           ),
         ),
       ),

@@ -54,6 +54,7 @@ class BrickUnlockPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.brick;
     final colors = tokens.colors;
+    final spacing = tokens.spacing;
     final notice = this.notice;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -61,48 +62,126 @@ class BrickUnlockPanel extends StatelessWidget {
       children: [
         Text(
           headline,
-          style: tokens.typography.body.copyWith(color: colors.onSurface),
+          style: tokens.typography.title3.copyWith(color: colors.onSurface),
         ),
-        SizedBox(height: tokens.spacing.md),
-        for (final benefit in benefits)
-          Padding(
-            padding: EdgeInsets.only(bottom: tokens.spacing.sm),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  Icons.check_circle_outline,
-                  color: colors.success,
-                  size: tokens.spacing.lg,
-                ),
-                SizedBox(width: tokens.spacing.sm),
-                Expanded(
-                  child: Text(
-                    benefit,
-                    style: tokens.typography.body.copyWith(
-                      color: colors.onSurface,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+        SizedBox(height: spacing.md),
+        if (benefits.isNotEmpty) _Benefits(benefits: benefits),
         if (notice != null) ...[
-          Text(
-            notice,
-            style: tokens.typography.caption.copyWith(color: colors.danger),
-          ),
-          SizedBox(height: tokens.spacing.sm),
+          SizedBox(height: spacing.md),
+          _Notice(text: notice),
         ],
-        SizedBox(height: tokens.spacing.sm),
-        BrickButton(label: buyLabel, onPressed: onBuy, loading: busy),
-        SizedBox(height: tokens.spacing.sm),
+        SizedBox(height: spacing.lg),
+        BrickButton(
+          label: buyLabel,
+          onPressed: onBuy,
+          loading: busy,
+          expand: true,
+        ),
+        SizedBox(height: spacing.sm),
         BrickButton(
           label: restoreLabel,
           onPressed: busy ? null : onRestore,
           variant: BrickButtonVariant.quiet,
+          expand: true,
         ),
       ],
+    );
+  }
+}
+
+class _Benefits extends StatelessWidget {
+  const new({required this.benefits});
+
+  final List<String> benefits;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.brick;
+    final colors = tokens.colors;
+    final spacing = tokens.spacing;
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: colors.surfaceRaised,
+        shape: tokens.radius.shape(
+          tokens.radius.group,
+          side: tokens.depth.cardEdge
+              ? BorderSide(color: colors.separator, width: spacing.hairline)
+              : BorderSide.none,
+        ),
+        shadows: tokens.depth.card,
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(spacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (index, benefit) in benefits.indexed) ...[
+              if (index > 0) SizedBox(height: spacing.sm + spacing.xxs),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: colors.successContainer,
+                      shape: BoxShape.circle,
+                    ),
+                    child: SizedBox.square(
+                      dimension: spacing.lg,
+                      child: Icon(
+                        Icons.check_rounded,
+                        color: colors.success,
+                        size: spacing.md,
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: spacing.sm + spacing.xs),
+                  Expanded(
+                    child: Text(
+                      benefit,
+                      style: tokens.typography.callout.copyWith(
+                        color: colors.onSurface,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Notice extends StatelessWidget {
+  const new({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.brick;
+    final colors = tokens.colors;
+    final spacing = tokens.spacing;
+    return Semantics(
+      liveRegion: true,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            Icons.error_outline_rounded,
+            color: colors.danger,
+            size: spacing.md + spacing.xxs,
+          ),
+          SizedBox(width: spacing.xs + spacing.xxs),
+          Expanded(
+            child: Text(
+              text,
+              style: tokens.typography.footnote.copyWith(color: colors.danger),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
