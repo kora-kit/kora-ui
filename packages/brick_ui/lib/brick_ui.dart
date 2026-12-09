@@ -39,6 +39,8 @@ export 'src/sheets/brick_confirm_sheet.dart';
 export 'src/theme/brick_dark_zone.dart';
 export 'src/theme/brick_theme.dart';
 export 'src/tokens/brick_colors.dart';
+export 'src/tokens/brick_depth.dart';
+export 'src/tokens/brick_materials.dart';
 export 'src/tokens/brick_motion.dart';
 export 'src/tokens/brick_radius.dart';
 export 'src/tokens/brick_spacing.dart';

@@ -1,5 +1,6 @@
 import 'package:brick_ui/src/tokens/brick_colors.dart';
 import 'package:brick_ui/src/tokens/brick_tokens.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 abstract final class BrickTheme {
@@ -49,15 +50,19 @@ abstract final class BrickTheme {
     final text = TextTheme(
       displayLarge: t.hero,
       displayMedium: t.display,
-      displaySmall: t.display,
+      displaySmall: t.title1,
+      headlineLarge: t.title1,
       headlineMedium: t.title,
+      headlineSmall: t.title3,
+      titleSmall: t.subheadline,
       titleLarge: t.title,
       titleMedium: t.heading,
       bodyLarge: t.body,
-      bodyMedium: t.body,
+      bodyMedium: t.callout,
       labelLarge: t.label,
-      labelMedium: t.caption,
-      bodySmall: t.caption,
+      labelMedium: t.footnote,
+      labelSmall: t.caption2,
+      bodySmall: t.footnote,
     ).apply(bodyColor: c.onSurface, displayColor: c.onSurface);
     return ThemeData(
       useMaterial3: true,
@@ -65,15 +70,38 @@ abstract final class BrickTheme {
       colorScheme: scheme,
       scaffoldBackgroundColor: c.surface,
       textTheme: text,
-      splashFactory: InkSparkle.splashFactory,
+      splashFactory: NoSplash.splashFactory,
+      highlightColor: c.fill,
+      hoverColor: c.fill,
+      focusColor: c.primaryTint,
+      platform: TargetPlatform.iOS,
+      typography: Typography.material2021(platform: TargetPlatform.iOS),
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      visualDensity: VisualDensity.standard,
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.linux: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.windows: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.fuchsia: CupertinoPageTransitionsBuilder(),
+        },
+      ),
+      cupertinoOverrideTheme: CupertinoThemeData(
+        brightness: brightness,
+        primaryColor: c.primary,
+        scaffoldBackgroundColor: c.surface,
+        barBackgroundColor: c.bar,
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: c.surface,
         foregroundColor: c.onSurface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
-        centerTitle: false,
-        titleTextStyle: t.title.copyWith(color: c.onSurface),
+        centerTitle: true,
+        titleTextStyle: t.heading.copyWith(color: c.onSurface),
       ),
       iconTheme: IconThemeData(color: c.onSurface),
       progressIndicatorTheme: ProgressIndicatorThemeData(
@@ -97,28 +125,37 @@ abstract final class BrickTheme {
       sliderTheme: SliderThemeData(
         activeTrackColor: c.primary,
         inactiveTrackColor: c.surfaceContainerHigh,
-        thumbColor: c.primary,
+        thumbColor: c.surfaceRaised,
+        trackHeight: 4,
+        overlayShape: SliderComponentShape.noOverlay,
+      ),
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: c.primary,
+        selectionColor: c.primaryTint,
+        selectionHandleColor: c.primary,
       ),
       dividerTheme: DividerThemeData(
-        color: c.outline,
+        color: c.separator,
         thickness: tokens.spacing.hairline,
         space: tokens.spacing.md,
       ),
       listTileTheme: ListTileThemeData(
         iconColor: c.muted,
-        shape: RoundedRectangleBorder(borderRadius: r.control),
+        shape: RoundedSuperellipseBorder(borderRadius: r.control),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: c.surfaceRaised,
         modalBackgroundColor: c.surfaceRaised,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: r.sheet),
+        shape: RoundedSuperellipseBorder(borderRadius: r.sheet),
+        showDragHandle: false,
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: c.onSurface,
-        contentTextStyle: t.label.copyWith(color: c.surface),
-        shape: RoundedRectangleBorder(borderRadius: r.control),
+        backgroundColor: c.chrome,
+        elevation: 0,
+        contentTextStyle: t.label.copyWith(color: c.onSurface),
+        shape: RoundedSuperellipseBorder(borderRadius: r.pill),
       ),
       tooltipTheme: TooltipThemeData(
         decoration: BoxDecoration(color: c.onSurface, borderRadius: r.small),
