@@ -8,12 +8,14 @@ class BrickBadge extends StatelessWidget {
     required this.label,
     this.icon,
     this.tone = BrickBadgeTone.neutral,
+    this.mono = false,
     super.key,
   });
 
   final String label;
   final IconData? icon;
   final BrickBadgeTone tone;
+  final bool mono;
 
   @override
   Widget build(BuildContext context) {
@@ -55,12 +57,16 @@ class BrickBadge extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: tokens.typography.caption.copyWith(
-                    color: tone == BrickBadgeTone.neutral
-                        ? colors.onSurface
-                        : accent,
-                    fontWeight: tokens.typography.label.fontWeight,
-                  ),
+                  style:
+                      (mono
+                              ? tokens.typography.mono
+                              : tokens.typography.caption)
+                          .copyWith(
+                            color: tone == BrickBadgeTone.neutral
+                                ? colors.onSurface
+                                : accent,
+                            fontWeight: tokens.typography.label.fontWeight,
+                          ),
                 ),
               ),
             ],

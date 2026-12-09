@@ -43,7 +43,7 @@ class BrickShutter extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: armed ? colors.primary : colors.onSurface,
+                      color: armed ? colors.primary : colors.muted,
                       width: ring,
                     ),
                   ),
@@ -54,16 +54,14 @@ class BrickShutter extends StatelessWidget {
                       curve: tokens.motion.emphasized,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: armed ? colors.primary : colors.onSurface,
+                        color: colors.onSurface,
                       ),
                       child: busy
                           ? Padding(
                               padding: EdgeInsets.all(tokens.spacing.lg),
                               child: CircularProgressIndicator(
                                 strokeWidth: ring / 1.5,
-                                color: armed
-                                    ? colors.onPrimary
-                                    : colors.surface,
+                                color: colors.primary,
                               ),
                             )
                           : null,

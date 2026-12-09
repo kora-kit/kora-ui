@@ -188,14 +188,14 @@ class _Accent {
 
 _Accent _accentOf(BrickAccent accent) => switch (accent) {
   BrickAccent.ember => const _Accent(
-    light: Color(0xFFB8432A),
+    light: Color(0xFFC0462A),
     lightContainer: Color(0xFFFFDBD1),
     lightOnContainer: Color(0xFF3B0A00),
-    dark: Color(0xFFFFB59E),
-    darkOnPrimary: Color(0xFF561F0F),
-    darkContainer: Color(0xFF73301B),
-    heroStart: Color(0xFFB8432A),
-    heroEnd: Color(0xFF8E3A63),
+    dark: Color(0xFFF26A43),
+    darkOnPrimary: Color(0xFF1F0700),
+    darkContainer: Color(0xFF5C2414),
+    heroStart: Color(0xFFC0462A),
+    heroEnd: Color(0xFF9E3520),
   ),
   BrickAccent.cobalt => const _Accent(
     light: Color(0xFF2F5BEA),
