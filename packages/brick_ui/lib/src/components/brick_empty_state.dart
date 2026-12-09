@@ -1,3 +1,4 @@
+import 'package:brick_ui/src/components/brick_illustration.dart';
 import 'package:brick_ui/src/tokens/brick_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,6 +22,7 @@ class BrickEmptyState extends StatelessWidget {
     final colors = tokens.colors;
     final message = this.message;
     final action = this.action;
+    final icon = this.icon;
     return Center(
       child: SingleChildScrollView(
         padding: EdgeInsets.all(tokens.spacing.lg),
@@ -28,15 +30,13 @@ class BrickEmptyState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: tokens.spacing.xxl, color: colors.muted),
-              SizedBox(height: tokens.spacing.md),
+              BrickIllustration(icon: icon),
+              SizedBox(height: tokens.spacing.lg),
             ],
             Text(
               title,
               textAlign: TextAlign.center,
-              style: tokens.typography.heading.copyWith(
-                color: colors.onSurface,
-              ),
+              style: tokens.typography.title.copyWith(color: colors.onSurface),
             ),
             if (message != null) ...[
               SizedBox(height: tokens.spacing.sm),

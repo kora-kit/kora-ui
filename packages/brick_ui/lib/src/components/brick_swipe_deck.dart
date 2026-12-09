@@ -1,5 +1,7 @@
 import 'package:brick_ui/src/components/brick_badge.dart';
 import 'package:brick_ui/src/components/brick_button.dart';
+import 'package:brick_ui/src/components/brick_round_button.dart';
+import 'package:brick_ui/src/feedback/brick_pressable.dart';
 import 'package:brick_ui/src/tokens/brick_tokens.dart';
 import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
@@ -87,7 +89,10 @@ class _BrickSwipeDeckState<A> extends State<BrickSwipeDeck<A>> {
       _offset = Offset.zero;
       _dragging = false;
     });
-    if (action != null) widget.onAction(action.value);
+    if (action != null) {
+      BrickPressable.feedback(BrickHapticKind.impact);
+      widget.onAction(action.value);
+    }
   }
 
   @override
@@ -125,11 +130,12 @@ class _BrickSwipeDeckState<A> extends State<BrickSwipeDeck<A>> {
                   child: AnimatedContainer(
                     duration: _dragging ? Duration.zero : tokens.motion.fast,
                     curve: tokens.motion.curve,
+                    transformAlignment: Alignment.bottomCenter,
                     transform: Matrix4.translationValues(
                       _offset.dx,
                       _offset.dy,
                       0,
-                    ),
+                    )..rotateZ(_offset.dx / constraints.maxWidth * 0.22),
                     child: _Card(
                       key: ValueKey(widget.cardKey),
                       hint: hint,
@@ -141,17 +147,22 @@ class _BrickSwipeDeckState<A> extends State<BrickSwipeDeck<A>> {
             },
           ),
         ),
-        SizedBox(height: tokens.spacing.md),
+        SizedBox(height: tokens.spacing.lg),
         Wrap(
           alignment: WrapAlignment.center,
-          spacing: tokens.spacing.sm,
+          spacing: tokens.spacing.lg,
           runSpacing: tokens.spacing.sm,
           children: [
             for (final action in widget.actions)
-              BrickButton(
+              BrickRoundButton(
                 label: action.label,
                 icon: action.icon,
-                variant: action.variant,
+                large: action.direction != null,
+                tone: switch (action.variant) {
+                  BrickButtonVariant.danger => BrickRoundTone.danger,
+                  BrickButtonVariant.primary => BrickRoundTone.success,
+                  _ => BrickRoundTone.neutral,
+                },
                 onPressed: enabled ? () => widget.onAction(action.value) : null,
               ),
           ],
@@ -173,10 +184,9 @@ class _Card extends StatelessWidget {
     final hint = this.hint;
     return Material(
       color: tokens.colors.surfaceRaised,
-      shape: RoundedRectangleBorder(
-        borderRadius: tokens.radius.card,
-        side: BorderSide(color: tokens.colors.outline),
-      ),
+      elevation: tokens.spacing.xs,
+      shadowColor: tokens.colors.scrim,
+      shape: RoundedRectangleBorder(borderRadius: tokens.radius.large),
       clipBehavior: Clip.antiAlias,
       child: Stack(
         fit: StackFit.expand,

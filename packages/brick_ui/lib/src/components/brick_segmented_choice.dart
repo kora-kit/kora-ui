@@ -1,3 +1,4 @@
+import 'package:brick_ui/src/feedback/brick_pressable.dart';
 import 'package:brick_ui/src/tokens/brick_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,12 +28,11 @@ class BrickSegmentedChoice<T> extends StatelessWidget {
     final tokens = context.brick;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: tokens.colors.surfaceRaised,
-        border: Border.all(color: tokens.colors.outline),
-        borderRadius: tokens.radius.control,
+        color: tokens.colors.surfaceContainer,
+        borderRadius: tokens.radius.pill,
       ),
       child: Padding(
-        padding: EdgeInsets.all(tokens.spacing.xxs),
+        padding: EdgeInsets.all(tokens.spacing.xs),
         child: IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -68,7 +68,7 @@ class _Segment<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.brick;
     final colors = tokens.colors;
-    final foreground = isSelected ? colors.onPrimary : colors.onSurface;
+    final foreground = isSelected ? colors.onPrimary : colors.muted;
     final onChanged = this.onChanged;
     final icon = isSelected ? Icons.check : segment.icon;
     return Semantics(
@@ -82,13 +82,16 @@ class _Segment<T> extends StatelessWidget {
           ? null
           : () => onChanged(segment.value),
       child: Material(
-        color: isSelected ? colors.primary : colors.surfaceRaised,
-        borderRadius: tokens.radius.control,
+        color: isSelected ? colors.primary : Colors.transparent,
+        borderRadius: tokens.radius.pill,
         child: InkWell(
-          borderRadius: tokens.radius.control,
+          borderRadius: tokens.radius.pill,
           onTap: onChanged == null || isSelected
               ? null
-              : () => onChanged(segment.value),
+              : () {
+                  BrickPressable.feedback(BrickHapticKind.selection);
+                  onChanged(segment.value);
+                },
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: tokens.spacing.minTapTarget),
             child: Padding(

@@ -4,20 +4,30 @@ import 'package:flutter/painting.dart';
 @immutable
 class BrickTypography {
   const new({
+    this.hero = const TextStyle(
+      fontSize: 40,
+      height: 1.05,
+      fontWeight: FontWeight.w800,
+      letterSpacing: -1.2,
+      fontFeatures: [FontFeature.tabularFigures()],
+    ),
     this.display = const TextStyle(
-      fontSize: 32,
-      height: 1.2,
-      fontWeight: FontWeight.w700,
+      fontSize: 30,
+      height: 1.1,
+      fontWeight: FontWeight.w800,
+      letterSpacing: -0.6,
     ),
     this.title = const TextStyle(
       fontSize: 22,
-      height: 1.25,
-      fontWeight: FontWeight.w600,
+      height: 1.2,
+      fontWeight: FontWeight.w700,
+      letterSpacing: -0.3,
     ),
     this.heading = const TextStyle(
-      fontSize: 18,
+      fontSize: 17,
       height: 1.3,
       fontWeight: FontWeight.w600,
+      letterSpacing: -0.2,
     ),
     this.body = const TextStyle(
       fontSize: 16,
@@ -32,10 +42,11 @@ class BrickTypography {
     this.caption = const TextStyle(
       fontSize: 12,
       height: 1.35,
-      fontWeight: FontWeight.w400,
+      fontWeight: FontWeight.w500,
     ),
   });
 
+  final TextStyle hero;
   final TextStyle display;
   final TextStyle title;
   final TextStyle heading;

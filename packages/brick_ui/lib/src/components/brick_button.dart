@@ -1,7 +1,8 @@
+import 'package:brick_ui/src/feedback/brick_pressable.dart';
 import 'package:brick_ui/src/tokens/brick_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum BrickButtonVariant { primary, secondary, quiet, danger }
+enum BrickButtonVariant { primary, secondary, quiet, danger, tonal, inverse }
 
 class BrickButton extends StatelessWidget {
   const new({
@@ -25,47 +26,67 @@ class BrickButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.brick;
     final colors = tokens.colors;
-    final (background, foreground, border) = switch (variant) {
-      BrickButtonVariant.primary => (colors.primary, colors.onPrimary, null),
-      BrickButtonVariant.danger => (colors.danger, colors.onDanger, null),
-      BrickButtonVariant.secondary => (
-        colors.surfaceRaised,
-        colors.onSurface,
-        colors.outline,
+    final (background, foreground) = switch (variant) {
+      BrickButtonVariant.primary => (colors.primary, colors.onPrimary),
+      BrickButtonVariant.danger => (colors.danger, colors.onDanger),
+      BrickButtonVariant.tonal => (
+        colors.primaryContainer,
+        colors.onPrimaryContainer,
       ),
-      BrickButtonVariant.quiet => (null, colors.primary, null),
+      BrickButtonVariant.secondary => (
+        colors.surfaceContainer,
+        colors.onSurface,
+      ),
+      BrickButtonVariant.quiet => (null, colors.primary),
+      BrickButtonVariant.inverse => (colors.onHero, colors.heroStart),
     };
+    final quiet = variant == BrickButtonVariant.quiet;
+    final height = quiet
+        ? tokens.spacing.minTapTarget
+        : tokens.spacing.controlHeight - tokens.spacing.xs;
     final style = ButtonStyle(
       minimumSize: WidgetStatePropertyAll(
-        Size(tokens.spacing.minTapTarget, tokens.spacing.minTapTarget),
+        Size(tokens.spacing.minTapTarget, height),
       ),
       padding: WidgetStatePropertyAll(
         EdgeInsets.symmetric(
-          horizontal: tokens.spacing.lg,
+          horizontal: quiet ? tokens.spacing.md : tokens.spacing.lg,
           vertical: tokens.spacing.sm,
         ),
       ),
       textStyle: WidgetStatePropertyAll(tokens.typography.label),
       backgroundColor: WidgetStatePropertyAll(background),
       foregroundColor: WidgetStatePropertyAll(foreground),
+      overlayColor: WidgetStatePropertyAll(foreground.withValues(alpha: 0.08)),
       elevation: const WidgetStatePropertyAll(0),
       shape: WidgetStatePropertyAll(
-        RoundedRectangleBorder(
-          borderRadius: tokens.radius.control,
-          side: border == null ? BorderSide.none : BorderSide(color: border),
-        ),
+        RoundedRectangleBorder(borderRadius: tokens.radius.pill),
       ),
     );
-    final button = Opacity(
-      opacity: onPressed == null && !loading ? 0.5 : 1,
-      child: TextButton(
-        style: style,
-        onPressed: loading ? null : onPressed,
-        child: _BrickButtonContent(
-          label: label,
-          icon: icon,
-          loading: loading,
-          color: foreground,
+    final onPressed = this.onPressed;
+    final button = AnimatedOpacity(
+      opacity: onPressed == null && !loading ? 0.45 : 1,
+      duration: tokens.motion.fast,
+      child: BrickPressScale(
+        enabled: onPressed != null && !loading,
+        child: TextButton(
+          style: style,
+          onPressed: loading || onPressed == null
+              ? null
+              : () {
+                  BrickPressable.feedback(
+                    variant == BrickButtonVariant.danger
+                        ? BrickHapticKind.impact
+                        : BrickHapticKind.tap,
+                  );
+                  onPressed();
+                },
+          child: _BrickButtonContent(
+            label: label,
+            icon: icon,
+            loading: loading,
+            color: foreground,
+          ),
         ),
       ),
     );

@@ -19,12 +19,15 @@ class BrickBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.brick;
     final colors = tokens.colors;
-    final accent = switch (tone) {
-      BrickBadgeTone.neutral => colors.outline,
-      BrickBadgeTone.info => colors.primary,
-      BrickBadgeTone.success => colors.success,
-      BrickBadgeTone.warning => colors.warning,
-      BrickBadgeTone.danger => colors.danger,
+    final (accent, fill) = switch (tone) {
+      BrickBadgeTone.neutral => (colors.muted, colors.surfaceContainer),
+      BrickBadgeTone.info => (
+        colors.onPrimaryContainer,
+        colors.primaryContainer,
+      ),
+      BrickBadgeTone.success => (colors.success, colors.successContainer),
+      BrickBadgeTone.warning => (colors.warning, colors.warningContainer),
+      BrickBadgeTone.danger => (colors.danger, colors.dangerContainer),
     };
     final icon = this.icon;
     return Semantics(
@@ -32,14 +35,13 @@ class BrickBadge extends StatelessWidget {
       excludeSemantics: true,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: colors.surfaceRaised,
+          color: fill,
           borderRadius: tokens.radius.pill,
-          border: Border.all(color: accent, width: tokens.spacing.xxs / 2),
         ),
         child: Padding(
           padding: EdgeInsets.symmetric(
             horizontal: tokens.spacing.sm,
-            vertical: tokens.spacing.xxs,
+            vertical: tokens.spacing.xs,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -54,7 +56,10 @@ class BrickBadge extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: tokens.typography.caption.copyWith(
-                    color: colors.onSurface,
+                    color: tone == BrickBadgeTone.neutral
+                        ? colors.onSurface
+                        : accent,
+                    fontWeight: tokens.typography.label.fontWeight,
                   ),
                 ),
               ),

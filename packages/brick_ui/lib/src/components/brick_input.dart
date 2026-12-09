@@ -35,7 +35,7 @@ class BrickInput extends StatelessWidget {
     final colors = tokens.colors;
     OutlineInputBorder border(Color color) => OutlineInputBorder(
       borderRadius: tokens.radius.control,
-      borderSide: BorderSide(color: color),
+      borderSide: BorderSide(color: color, width: tokens.spacing.xxs),
     );
     return TextField(
       controller: controller,
@@ -53,13 +53,16 @@ class BrickInput extends StatelessWidget {
         hintText: hint,
         errorText: errorText,
         filled: true,
-        fillColor: colors.surfaceRaised,
+        fillColor: colors.surfaceContainer,
         labelStyle: tokens.typography.body.copyWith(color: colors.muted),
         hintStyle: tokens.typography.body.copyWith(color: colors.muted),
         errorStyle: tokens.typography.caption.copyWith(color: colors.danger),
-        contentPadding: EdgeInsets.all(tokens.spacing.md),
-        enabledBorder: border(colors.outline),
-        disabledBorder: border(colors.outline),
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: tokens.spacing.md + tokens.spacing.xs,
+          vertical: tokens.spacing.md,
+        ),
+        enabledBorder: border(colors.surfaceContainer),
+        disabledBorder: border(colors.surfaceContainer),
         focusedBorder: border(colors.primary),
         errorBorder: border(colors.danger),
         focusedErrorBorder: border(colors.danger),

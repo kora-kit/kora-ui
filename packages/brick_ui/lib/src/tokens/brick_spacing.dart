@@ -10,8 +10,13 @@ class BrickSpacing {
     this.lg = 24,
     this.xl = 32,
     this.xxl = 48,
+    this.xxxl = 64,
     this.minTapTarget = 48,
+    this.controlHeight = 56,
+    this.iconTile = 44,
     this.gridTile = 120,
+    this.ring = 168,
+    this.hairline = 1,
   });
 
   final double xxs;
@@ -21,6 +26,11 @@ class BrickSpacing {
   final double lg;
   final double xl;
   final double xxl;
+  final double xxxl;
   final double minTapTarget;
+  final double controlHeight;
+  final double iconTile;
   final double gridTile;
+  final double ring;
+  final double hairline;
 }

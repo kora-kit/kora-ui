@@ -60,9 +60,9 @@ class BrickStorageMeter extends StatelessWidget {
               borderRadius: tokens.radius.pill,
               child: LinearProgressIndicator(
                 value: shown,
-                minHeight: tokens.spacing.sm,
+                minHeight: tokens.spacing.md - tokens.spacing.xs,
                 color: colors.primary,
-                backgroundColor: colors.outline,
+                backgroundColor: colors.surfaceContainerHigh,
               ),
             ),
           ],

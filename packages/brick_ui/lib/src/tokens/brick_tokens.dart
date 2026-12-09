@@ -15,6 +15,12 @@ class BrickTokens extends ThemeExtension<BrickTokens> {
     this.motion = const BrickMotion(),
   });
 
+  factory forAccent(BrickAccent accent, Brightness brightness) => BrickTokens(
+    colors: brightness == Brightness.dark
+        ? BrickColors.darkFor(accent)
+        : BrickColors.lightFor(accent),
+  );
+
   static const light = BrickTokens(colors: BrickColors.light);
   static const dark = BrickTokens(colors: BrickColors.dark);
 

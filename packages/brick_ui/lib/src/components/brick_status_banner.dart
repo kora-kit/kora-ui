@@ -21,41 +21,47 @@ class BrickStatusBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.brick;
     final colors = tokens.colors;
-    final accent = switch (tone) {
-      BrickTone.neutral => colors.muted,
-      BrickTone.success => colors.success,
-      BrickTone.warning => colors.warning,
-      BrickTone.danger => colors.danger,
+    final (accent, fill) = switch (tone) {
+      BrickTone.neutral => (colors.muted, colors.surfaceContainer),
+      BrickTone.success => (colors.success, colors.successContainer),
+      BrickTone.warning => (colors.warning, colors.warningContainer),
+      BrickTone.danger => (colors.danger, colors.dangerContainer),
     };
     return Semantics(
       container: true,
       liveRegion: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colors.surfaceRaised,
-          border: Border(bottom: BorderSide(color: colors.outline)),
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: tokens.spacing.md,
+          vertical: tokens.spacing.xs,
         ),
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: tokens.spacing.md,
-            vertical: tokens.spacing.sm,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: fill,
+            borderRadius: tokens.radius.control,
           ),
-          child: Row(
-            children: [
-              if (icon != null) ...[
-                Icon(icon, color: accent, size: tokens.spacing.lg),
-                SizedBox(width: tokens.spacing.sm),
-              ],
-              Expanded(
-                child: Text(
-                  message,
-                  style: tokens.typography.label.copyWith(
-                    color: colors.onSurface,
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: tokens.spacing.md,
+              vertical: tokens.spacing.sm + tokens.spacing.xxs,
+            ),
+            child: Row(
+              children: [
+                if (icon != null) ...[
+                  Icon(icon, color: accent, size: tokens.spacing.lg),
+                  SizedBox(width: tokens.spacing.sm),
+                ],
+                Expanded(
+                  child: Text(
+                    message,
+                    style: tokens.typography.label.copyWith(
+                      color: colors.onSurface,
+                    ),
                   ),
                 ),
-              ),
-              ?action,
-            ],
+                ?action,
+              ],
+            ),
           ),
         ),
       ),

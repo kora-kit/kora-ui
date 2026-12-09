@@ -1,3 +1,5 @@
+import 'package:brick_ui/src/components/brick_icon_tile.dart';
+import 'package:brick_ui/src/tokens/brick_colors.dart';
 import 'package:brick_ui/src/tokens/brick_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,6 +8,7 @@ class BrickListItem extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.icon,
+    this.hue = BrickHue.slate,
     this.trailing,
     this.onTap,
     super.key,
@@ -14,6 +17,7 @@ class BrickListItem extends StatelessWidget {
   final String title;
   final String? subtitle;
   final IconData? icon;
+  final BrickHue hue;
   final Widget? trailing;
   final VoidCallback? onTap;
 
@@ -22,14 +26,25 @@ class BrickListItem extends StatelessWidget {
     final tokens = context.brick;
     final colors = tokens.colors;
     final subtitle = this.subtitle;
+    final icon = this.icon;
     return ListTile(
-      minTileHeight: tokens.spacing.minTapTarget,
+      minTileHeight: tokens.spacing.controlHeight,
       contentPadding: EdgeInsets.symmetric(horizontal: tokens.spacing.sm),
       shape: RoundedRectangleBorder(borderRadius: tokens.radius.control),
-      leading: icon == null ? null : Icon(icon, color: colors.muted),
+      leading: icon == null
+          ? null
+          : BrickIconTile(
+              icon: icon,
+              hue: hue,
+              soft: true,
+              size: tokens.spacing.xl + tokens.spacing.xs,
+            ),
       title: Text(
         title,
-        style: tokens.typography.body.copyWith(color: colors.onSurface),
+        style: tokens.typography.body.copyWith(
+          color: colors.onSurface,
+          fontWeight: tokens.typography.label.fontWeight,
+        ),
       ),
       subtitle: subtitle == null
           ? null

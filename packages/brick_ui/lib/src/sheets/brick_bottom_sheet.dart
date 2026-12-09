@@ -33,9 +33,9 @@ class BrickBottomSheet extends StatelessWidget {
     final spacing = tokens.spacing;
     return Padding(
       padding: EdgeInsets.only(
-        left: spacing.md,
-        right: spacing.md,
-        top: spacing.sm,
+        left: spacing.lg,
+        right: spacing.lg,
+        top: spacing.sm + spacing.xs,
         bottom: spacing.md + MediaQuery.viewInsetsOf(context).bottom,
       ),
       child: Column(
@@ -44,8 +44,8 @@ class BrickBottomSheet extends StatelessWidget {
         children: [
           Center(
             child: Container(
-              width: spacing.xl,
-              height: spacing.xs,
+              width: spacing.xl + spacing.sm,
+              height: spacing.xs + spacing.xxs,
               decoration: BoxDecoration(
                 color: tokens.colors.outline,
                 borderRadius: tokens.radius.pill,
@@ -57,7 +57,7 @@ class BrickBottomSheet extends StatelessWidget {
             header: true,
             child: Text(
               title,
-              style: tokens.typography.heading.copyWith(
+              style: tokens.typography.title.copyWith(
                 color: tokens.colors.onSurface,
               ),
             ),
@@ -110,10 +110,15 @@ class BrickActionSheet<T> extends StatelessWidget {
       children: [
         for (final action in actions)
           ListTile(
-            minTileHeight: tokens.spacing.minTapTarget,
+            minTileHeight: tokens.spacing.controlHeight,
             contentPadding: EdgeInsets.zero,
             shape: RoundedRectangleBorder(borderRadius: tokens.radius.control),
-            leading: action.icon == null ? null : Icon(action.icon),
+            leading: action.icon == null
+                ? null
+                : _ActionIcon(
+                    icon: action.icon!,
+                    destructive: action.destructive,
+                  ),
             iconColor: action.destructive
                 ? tokens.colors.danger
                 : tokens.colors.onSurface,
@@ -128,6 +133,33 @@ class BrickActionSheet<T> extends StatelessWidget {
             onTap: () => Navigator.of(context).pop(action.value),
           ),
       ],
+    );
+  }
+}
+
+class _ActionIcon extends StatelessWidget {
+  const new({required this.icon, required this.destructive});
+
+  final IconData icon;
+  final bool destructive;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.brick;
+    final colors = tokens.colors;
+    return SizedBox.square(
+      dimension: tokens.spacing.xl + tokens.spacing.xs,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: destructive ? colors.dangerContainer : colors.surfaceContainer,
+          borderRadius: tokens.radius.small,
+        ),
+        child: Icon(
+          icon,
+          size: tokens.spacing.md + tokens.spacing.xs,
+          color: destructive ? colors.danger : colors.onSurface,
+        ),
+      ),
     );
   }
 }

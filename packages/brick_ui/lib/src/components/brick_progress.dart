@@ -48,9 +48,9 @@ class BrickProgress extends StatelessWidget {
             borderRadius: tokens.radius.pill,
             child: LinearProgressIndicator(
               value: _fraction,
-              minHeight: tokens.spacing.xs,
+              minHeight: tokens.spacing.sm,
               color: colors.primary,
-              backgroundColor: colors.outline,
+              backgroundColor: colors.surfaceContainerHigh,
               semanticsLabel: label,
             ),
           ),
