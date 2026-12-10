@@ -2,13 +2,13 @@ pre-commit:
   parallel: true
   commands:
     format:
-      root: packages/brick_ui
+      root: packages/kora_ui
       run: dart format --set-exit-if-changed .
     analyze:
-      root: packages/brick_ui
+      root: packages/kora_ui
       run: flutter analyze --fatal-infos
 pre-push:
   commands:
     test:
-      root: packages/brick_ui
+      root: packages/kora_ui
       run: flutter test

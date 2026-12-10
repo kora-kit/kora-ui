@@ -1,0 +1,22 @@
+name: kora_ui_gallery
+description: Every Kora design system primitive on one browsable screen, in light and dark.
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  kora_ui:
+    path: ../
+  material_ui: ^1.13.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  very_good_analysis: ^11.1.0
+
+flutter:
+  uses-material-design: true

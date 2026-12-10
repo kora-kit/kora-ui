@@ -1,0 +1,152 @@
+import 'dart:math' as math;
+
+import 'package:kora_ui/src/components/kora_button.dart';
+import 'package:kora_ui/src/components/kora_list_item.dart';
+import 'package:kora_ui/src/components/kora_list_section.dart';
+import 'package:kora_ui/src/tokens/kora_colors.dart';
+import 'package:kora_ui/src/tokens/kora_tokens.dart';
+import 'package:material_ui/material_ui.dart';
+
+part 'kora_action_sheet.dart';
+
+AnimationStyle _sheetMotion(KoraTokens tokens) => AnimationStyle(
+  duration: tokens.motion.slow,
+  reverseDuration: tokens.motion.standard,
+  curve: tokens.motion.springCurve(tokens.motion.smooth),
+  reverseCurve: tokens.motion.exit,
+);
+
+class KoraBottomSheet extends StatelessWidget {
+  const new({
+    required this.title,
+    required this.child,
+    this.closeLabel,
+    super.key,
+  });
+
+  final String title;
+  final Widget child;
+  final String? closeLabel;
+
+  static Future<T?> show<T>({
+    required BuildContext context,
+    required String title,
+    required WidgetBuilder builder,
+    bool dismissible = true,
+    String? closeLabel,
+    bool grouped = false,
+  }) {
+    final tokens = context.kora;
+    return showModalBottomSheet<T>(
+      context: context,
+      isScrollControlled: true,
+      isDismissible: dismissible,
+      enableDrag: dismissible,
+      useSafeArea: true,
+      showDragHandle: false,
+      elevation: 0,
+      backgroundColor: grouped
+          ? tokens.colors.surface
+          : tokens.colors.surfaceRaised,
+      barrierColor: tokens.colors.scrim,
+      shape: RoundedRectangleBorder(borderRadius: tokens.radius.sheet),
+      clipBehavior: Clip.antiAlias,
+      sheetAnimationStyle: _sheetMotion(tokens),
+      builder: (context) => KoraBottomSheet(
+        title: title,
+        closeLabel: closeLabel,
+        child: builder(context),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.kora;
+    final spacing = tokens.spacing;
+    final media = MediaQuery.of(context);
+    final bottom = math.max(media.viewInsets.bottom, media.viewPadding.bottom);
+    return Padding(
+      padding: EdgeInsets.only(
+        left: spacing.page,
+        right: spacing.page,
+        top: spacing.sm,
+        bottom: spacing.md + bottom,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const _Grabber(),
+          SizedBox(height: spacing.sm),
+          _TitleRow(title: title, closeLabel: closeLabel),
+          SizedBox(height: spacing.md),
+          Flexible(child: SingleChildScrollView(child: child)),
+        ],
+      ),
+    );
+  }
+}
+
+class _Grabber extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.kora;
+    final spacing = tokens.spacing;
+    return ExcludeSemantics(
+      child: Center(
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: tokens.colors.fillStrong,
+            shape: const StadiumBorder(),
+          ),
+          child: SizedBox(
+            width: spacing.xl + spacing.xs,
+            height: spacing.xs + spacing.hairline * 2,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TitleRow extends StatelessWidget {
+  const new({required this.title, required this.closeLabel});
+
+  final String title;
+  final String? closeLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.kora;
+    final closeLabel = this.closeLabel;
+    final close = closeLabel == null
+        ? null
+        : KoraButton(
+            label: closeLabel,
+            variant: KoraButtonVariant.quiet,
+            onPressed: () => Navigator.of(context).pop(),
+          );
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: tokens.spacing.minTapTarget),
+      child: Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(
+                title,
+                style: tokens.typography.heading.copyWith(
+                  color: tokens.colors.onSurface,
+                ),
+              ),
+            ),
+          ),
+          ?close,
+        ],
+      ),
+    );
+  }
+}

@@ -1,8 +1,8 @@
-# Brick suite — rules for every agent
+# Kora suite — rules for every agent
 
 Source: `AGENTS.md` at the suite root. Each repository carries a copy above its own `## This repository` section; `sync-agents.sh` refreshes the copies. `CLAUDE.md` in every folder is the single line `@AGENTS.md`, so every agent reads the same rules.
 
-Brick is an open-source, offline-first suite of mobile utilities. Every app shares one headless Rust engine (`brick-core`) and one Flutter design system (`brick-ui`). Read `ARCHITECTURE.md` at the suite root before a change that crosses a repository boundary.
+Kora is an open-source, offline-first suite of mobile utilities. Every app shares one headless Rust engine (`kora-core`) and one Flutter design system (`kora-ui`). Read `ARCHITECTURE.md` at the suite root before a change that crosses a repository boundary.
 
 MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. When you depart from a SHOULD, say so and why in the commit or pull request.
 
@@ -20,11 +20,11 @@ MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. When you depart from a S
 
 ## B. Clean room and licences
 
-10. You MUST learn only from public specifications, public documentation, papers, and behavioural specs in `specs/` written with the `brick-clean-room-spec` skill.
+10. You MUST learn only from public specifications, public documentation, papers, and behavioural specs in `specs/` written with the `kora-clean-room-spec` skill.
 11. You MUST NOT read, unpack, decompile, disassemble or instrument a competitor's binary, bundle or web app, and MUST NOT copy its code, assets, strings, UI wording, icons or presets.
 12. You MUST NOT read, copy or link GPL, LGPL or AGPL source. Copyleft tools MAY run only as separate processes that check our output in tests, and are never shipped.
 13. One session observes or implements, never both. An observer writes only `specs/*.md`. An implementer works only from specs, public documents and format specifications, and MUST NOT operate the competitor app.
-14. An observer runs the other app only as a user, with inputs we generated or the owner owns, and captures only that app's screen into the gitignored `plan/`. No logcat, view-hierarchy or accessibility-tree dumps, traffic capture or debugger, and no reverse-engineering tool (the `rea` MCP tools, the `reverse-engineer-anything` skill, Frida, jadx, apktool) on anything but Brick's own builds.
+14. An observer runs the other app only as a user, with inputs we generated or the owner owns, and captures only that app's screen into the gitignored `plan/`. No logcat, view-hierarchy or accessibility-tree dumps, traffic capture or debugger, and no reverse-engineering tool (the `rea` MCP tools, the `reverse-engineer-anything` skill, Frida, jadx, apktool) on anything but Kora's own builds.
 15. Numbers measured from another app's output (thresholds, sizes, quality levels, timings) MUST NOT be reused without the owner's decision.
 16. No traced, redrawn, recoloured or lookalike copy of another product's icons, artwork, fonts or presets, not even as a placeholder.
 17. Feature names MUST be our own words, never another company's product or feature names.
@@ -34,11 +34,11 @@ MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. When you depart from a S
 
 ## C. Architecture
 
-21. Every state change MUST go through a typed command on the Command Bus (`brick-command`). A command is a plain type with a stable `NAME` of the form `<app>.<noun>.<verb>` and a typed output. One handler per command.
+21. Every state change MUST go through a typed command on the Command Bus (`kora-command`). A command is a plain type with a stable `NAME` of the form `<app>.<noun>.<verb>` and a typed output. One handler per command.
 22. Data flows one way: widget → Riverpod notifier → repository interface → bridge → Command Bus → storage → new state or stream → widget.
 23. Flutter is feature-first: `lib/features/<feature>/{presentation,domain,data}`. `presentation` holds widgets and notifiers, `domain` holds immutable entities and repository interfaces, `data` holds the bridge-backed repository implementations. App-wide wiring lives in `lib/app/`.
 24. Widgets and notifiers MUST NOT import generated bridge code (`lib/src/rust/`). Only `data/` does. Every repository interface MUST have an in-memory fake so screens can be tested without Rust.
-25. Shared libraries hold capability; apps hold policy. `brick-core` and `brick_ui` MUST NOT contain app-specific commands, prompts, copy or state. Capabilities that not every app needs SHOULD sit behind Cargo features.
+25. Shared libraries hold capability; apps hold policy. `kora-core` and `kora_ui` MUST NOT contain app-specific commands, prompts, copy or state. Capabilities that not every app needs SHOULD sit behind Cargo features.
 26. No failure crosses the bridge as a raw exception or a string. Rust returns `Result<T, Failure>` with a stable `code`; Dart maps it to a sealed type, and the UI MUST handle every case with an exhaustive `switch`.
 27. Offline first: no feature MAY need the network. Optional network use (backup, licence check) MUST be opt-in, explained before first use, isolated behind an interface, and the app MUST work fully without it.
 28. Heavy work (image processing, OCR, PDF, large queries) MUST run in Rust off the UI thread. Long operations SHOULD report progress through a stream and SHOULD be cancellable.
@@ -53,13 +53,13 @@ MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. When you depart from a S
 34. Anything persisted or exported MUST carry an explicit schema version, and a reader MUST refuse a newer version with an error that names the writer. Numbers MUST be checked finite before JSON serialisation.
 35. You MUST fix what a lint reports and MUST NOT silence it with `allow` or a lint-config edit. The only standing `allow` is unwrap/expect/panic at the top of test files.
 36. `Cargo.lock` is committed. CI and release builds use `--locked`. Cross-repository dependencies are `path` during development and a pinned git `rev` for releases, never a branch.
-37. Pure-logic crates (`brick-command`, and any crate without storage or platform I/O) MUST build for `wasm32-unknown-unknown`.
+37. Pure-logic crates (`kora-command`, and any crate without storage or platform I/O) MUST build for `wasm32-unknown-unknown`.
 38. New ids SHOULD be UUIDv7. Timestamps are UTC, stored as integers; calendar maths SHOULD use `chrono` or `time`, never hand-rolled.
 39. Do not add an async runtime to a crate that does not await I/O. Bridge functions are plain Rust; `flutter_rust_bridge` runs them off the UI thread.
 
 ## E. Storage
 
-40. App data lives in one SQLCipher database opened through `brick-storage`. Dart MUST NOT open it or keep app data elsewhere; `shared_preferences` holds UI preferences only.
+40. App data lives in one SQLCipher database opened through `kora-storage`. Dart MUST NOT open it or keep app data elsewhere; `shared_preferences` holds UI preferences only.
 41. The 32-byte database key is generated on the device, kept in the platform keystore (`flutter_secure_storage`), passed to Rust at open, and MUST NOT be logged, exported, hard-coded or stored in the database or preferences.
 42. Schemas are human-locked. Migrations are numbered SQL files under `migrations/<namespace>/` with a `schema.lock` (`<version> <sha256>`). An agent MUST NOT edit a committed migration or any `schema.lock`. A schema change is a new numbered migration proposed in the pull request; the owner approves it and writes its lock line.
 43. Migrations are forward-only. A database newer than the code MUST be refused, never downgraded or reset. User data MUST NOT be deleted to recover from an error.
@@ -73,9 +73,9 @@ MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. When you depart from a S
 
 ## G. Flutter UI
 
-48. Design-token law: app code MUST NOT contain a literal colour, font size, text style, padding, gap, radius, elevation, duration or curve. Use `context.brick` tokens (`BrickColors`, `BrickSpacing`, `BrickRadius`, `BrickTypography`, `BrickMotion`) from `brick_ui`.
-49. Primitive law: app screens MUST use `brick_ui` primitives (`BrickScaffold`, `BrickButton`, `BrickInput`, `BrickBottomSheet`, `BrickEmptyState`, `BrickListItem`, `BrickStatusBanner`, `BrickAsyncView`, …) and MUST NOT use raw `Scaffold`, `ElevatedButton`/`FilledButton`/`TextButton`, `TextField`, `showModalBottomSheet`, `showDialog` or ad-hoc dialogs. A missing primitive is added to `brick_ui` first. Material is imported from `package:material_ui/material_ui.dart`; `package:flutter/material.dart` is deprecated.
-50. No raw user-facing string literals in widgets. Every string lives in ARB files and is read through `AppLocalizations`, from the first commit. `brick_ui` takes strings as parameters and contains no copy.
+48. Design-token law: app code MUST NOT contain a literal colour, font size, text style, padding, gap, radius, elevation, duration or curve. Use `context.kora` tokens (`KoraColors`, `KoraSpacing`, `KoraRadius`, `KoraTypography`, `KoraMotion`) from `kora_ui`.
+49. Primitive law: app screens MUST use `kora_ui` primitives (`KoraScaffold`, `KoraButton`, `KoraInput`, `KoraBottomSheet`, `KoraEmptyState`, `KoraListItem`, `KoraStatusBanner`, `KoraAsyncView`, …) and MUST NOT use raw `Scaffold`, `ElevatedButton`/`FilledButton`/`TextButton`, `TextField`, `showModalBottomSheet`, `showDialog` or ad-hoc dialogs. A missing primitive is added to `kora_ui` first. Material is imported from `package:material_ui/material_ui.dart`; `package:flutter/material.dart` is deprecated.
+50. No raw user-facing string literals in widgets. Every string lives in ARB files and is read through `AppLocalizations`, from the first commit. `kora_ui` takes strings as parameters and contains no copy.
 51. Widgets contain layout and state binding only: no business rules, SQL, file I/O, bridge calls or `DateTime.now()`.
 52. A `build()` method SHOULD stay under 80 lines and a Dart file under 250. Extract private `StatelessWidget` classes, never helper methods that return `Widget`. Use `const` constructors wherever possible.
 53. Every screen MUST render loading, empty, error and data states, in light and dark themes, at text scale 2.0 without overflow, and in right-to-left layout.
@@ -105,7 +105,7 @@ MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. When you depart from a S
 68. Tests check observable behaviour and relations ("merging two 3-page PDFs gives a readable 6-page PDF"), never private constants, wiring or library behaviour.
 69. Each test states one invariant that a plausible code change could break and no other test catches. A bug fix adds a test that fails without it.
 70. You MUST NOT delete, weaken, skip or `#[ignore]` a test to pass a check.
-71. Rust integration tests are one binary per crate: `tests/it/main.rs`. Flutter has unit tests for notifiers against fakes, widget tests for every `brick_ui` primitive and every screen state, and `patrol` end-to-end tests for the main workflows once screens exist. `mocktail` for fakes of interfaces we own; never mock what we do not own.
+71. Rust integration tests are one binary per crate: `tests/it/main.rs`. Flutter has unit tests for notifiers against fakes, widget tests for every `kora_ui` primitive and every screen state, and `patrol` end-to-end tests for the main workflows once screens exist. `mocktail` for fakes of interfaces we own; never mock what we do not own.
 72. Fixtures are generated by committed scripts from our own inputs, or come from their original source under an allowed licence, with provenance in `ATTRIBUTION.md`.
 
 ## K. Checks and CI
@@ -121,35 +121,35 @@ MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. When you depart from a S
 76. No code comments or doc comments unless the owner asks. Names and small functions carry the meaning.
 77. No new Markdown files unless the owner asks, except `specs/*.md` from the clean-room skill and `SKILL.md` files the owner asked for.
 78. Rust is formatted by `rustfmt` (`max_width = 120`), Dart by `dart format`. Do not hand-format.
-79. Toolchain: Rust from rustup `stable` (see `rust-toolchain.toml`); Flutter stable. Local tools (`flutter_rust_bridge_codegen`, `cargo-deny`) live in `~/Developer/brick-suite/.tools/bin`.
+79. Toolchain: Rust from rustup `stable` (see `rust-toolchain.toml`); Flutter stable. Local tools (`flutter_rust_bridge_codegen`, `cargo-deny`) live in `~/Developer/kora-suite/.tools/bin`.
 
 ## M. Skills
 
-80. Use the skill that fits before starting: `brick-clean-room-spec` (observer: behaviour spec with every screen, control and touch), `brick-rust-command` (one Command Bus command, bridge and tests), `brick-flutter-screen` (one screen or feature slice). Skills are edited only at the suite root in `.claude/skills/`; `sync-agents.sh` copies them into every repository with these rules.
+80. Use the skill that fits before starting: `kora-clean-room-spec` (observer: behaviour spec with every screen, control and touch), `kora-rust-command` (one Command Bus command, bridge and tests), `kora-flutter-screen` (one screen or feature slice). Skills are edited only at the suite root in `.claude/skills/`; `sync-agents.sh` copies them into every repository with these rules.
 
 ## This repository
 
-`brick-ui` is the shared Flutter design system, package `packages/brick_ui`. It contains no app-specific screens, copy, commands or state, and depends on no platform plugin and no state-management package.
+`kora-ui` is the shared Flutter design system, package `packages/kora_ui`. It contains no app-specific screens, copy, commands or state, and depends on no platform plugin and no state-management package.
 
 | Folder | What it holds |
 | --- | --- |
-| `lib/src/tokens/` | `BrickColors`, `BrickSpacing`, `BrickRadius`, `BrickTypography`, `BrickMotion`, bundled in `BrickTokens` (a `ThemeExtension`) and read with `context.brick` |
-| `lib/src/theme/` | `BrickTheme.light()` and `BrickTheme.dark()` |
-| `lib/src/components/` | `BrickScaffold`, `BrickButton`, `BrickInput`, `BrickEmptyState`, `BrickListItem`, `BrickStatusBanner`, `BrickAsyncView` with `BrickLoadState`, `BrickProgress` (determinate or open-ended, optional cancel), `BrickSegmentedChoice` with `BrickSegment`, `BrickTileGrid` (tap to open, long press or selection mode to toggle), `BrickSwipeDeck` with `BrickDeckAction` (drag start, end or up, the same actions as buttons and as screen-reader actions), `BrickMediaTile` (preview or placeholder icon, badges, caption), `BrickStorageMeter` (label, value and optional clamped bar), `BrickBadge` with `BrickBadgeTone` (text with an optional icon, never colour alone) |
-| `lib/src/sheets/` | `BrickBottomSheet.show`, `BrickActionSheet.show`, `BrickConfirmSheet.show` (answers `true` only on confirm) |
-| `lib/src/files/` | `BrickFilePicker` interface, request and result types, `MemoryBrickFilePicker` |
-| `lib/src/unlock/` | `LifetimeUnlockStore` interface and states, `MemoryLifetimeUnlockStore`, `LifetimeUnlockGate`, `BrickUnlockPanel` |
+| `lib/src/tokens/` | `KoraColors`, `KoraSpacing`, `KoraRadius`, `KoraTypography`, `KoraMotion`, bundled in `KoraTokens` (a `ThemeExtension`) and read with `context.kora` |
+| `lib/src/theme/` | `KoraTheme.light()` and `KoraTheme.dark()` |
+| `lib/src/components/` | `KoraScaffold`, `KoraButton`, `KoraInput`, `KoraEmptyState`, `KoraListItem`, `KoraStatusBanner`, `KoraAsyncView` with `KoraLoadState`, `KoraProgress` (determinate or open-ended, optional cancel), `KoraSegmentedChoice` with `KoraSegment`, `KoraTileGrid` (tap to open, long press or selection mode to toggle), `KoraSwipeDeck` with `KoraDeckAction` (drag start, end or up, the same actions as buttons and as screen-reader actions), `KoraMediaTile` (preview or placeholder icon, badges, caption), `KoraStorageMeter` (label, value and optional clamped bar), `KoraBadge` with `KoraBadgeTone` (text with an optional icon, never colour alone) |
+| `lib/src/sheets/` | `KoraBottomSheet.show`, `KoraActionSheet.show`, `KoraConfirmSheet.show` (answers `true` only on confirm) |
+| `lib/src/files/` | `KoraFilePicker` interface, request and result types, `MemoryKoraFilePicker` |
+| `lib/src/unlock/` | `LifetimeUnlockStore` interface and states, `MemoryLifetimeUnlockStore`, `LifetimeUnlockGate`, `KoraUnlockPanel` |
 
 Conventions:
 
-- This is the only place literal colours, sizes, radii, text styles, durations and curves may appear, and only under `lib/src/tokens/`. Components read tokens through `context.brick`.
+- This is the only place literal colours, sizes, radii, text styles, durations and curves may appear, and only under `lib/src/tokens/`. Components read tokens through `context.kora`.
 - This is the only place raw Material widgets (`Scaffold`, `TextButton`, `TextField`, `showModalBottomSheet`) may be wrapped. Import Material from `package:material_ui/material_ui.dart`; `package:flutter/material.dart` is deprecated.
 - Components take every user-facing string as a parameter. No copy and no localisation files live here.
 - Platform work sits behind an interface with an in-memory implementation. Real implementations (`file_picker`, `camera`, `in_app_purchase`) live in the apps.
 - Every colour pair used for text must keep the contrast test in `test/tokens_test.dart` passing. A new primitive comes with a widget test of its behaviour.
-- Public API is exported from `lib/brick_ui.dart` only.
+- Public API is exported from `lib/kora_ui.dart` only.
 
-Checks, run from `packages/brick_ui`:
+Checks, run from `packages/kora_ui`:
 
 - `dart format --set-exit-if-changed .`
 - `flutter analyze --fatal-infos`
